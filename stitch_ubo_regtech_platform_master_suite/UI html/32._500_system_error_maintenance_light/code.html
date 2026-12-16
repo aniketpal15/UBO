@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>500 System Error &amp; Service Maintenance — UBO Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#0F766E',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#E2E8F0',
+        'light-outline-strong': '#CBD5E1',
+        'light-trust': '#4F46E5',
+        'light-on-trust': '#FFFFFF',
+        'light-trust-container': '#EEF2FF',
+        'light-on-trust-container': '#3730A3',
+        'light-risk-low': '#10B981',
+        'light-risk-low-bg': '#ECFDF5',
+        'light-risk-low-text': '#065F46',
+        'light-risk-medium': '#F59E0B',
+        'light-risk-medium-bg': '#FFFBEB',
+        'light-risk-medium-text': '#92400E',
+        'light-risk-high': '#EA580C',
+        'light-risk-high-bg': '#FFF7ED',
+        'light-risk-high-text': '#9A3412',
+        'light-risk-critical': '#DC2626',
+        'light-risk-critical-bg': '#FEF2F2',
+        'light-risk-critical-text': '#991B1B',
+        'dark-primary': '#14B8A6',
+        'dark-on-primary': '#0B0F19',
+        'dark-primary-container': '#134E4A',
+        'dark-on-primary-container': '#99F6E4',
+        'dark-surface': '#0B0F19',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-container': '#111827',
+        'dark-surface-container-low': '#161F33',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#1E293B',
+        'dark-outline-strong': '#334155',
+        'dark-trust': '#818CF8',
+        'dark-on-trust': '#0B0F19',
+        'dark-trust-container': '#1E1B4B',
+        'dark-on-trust-container': '#C7D2FE',
+        'dark-risk-low': '#34D399',
+        'dark-risk-low-bg': '#064E3B',
+        'dark-risk-low-text': '#A7F3D0',
+        'dark-risk-medium': '#FBBF24',
+        'dark-risk-medium-bg': '#451A03',
+        'dark-risk-medium-text': '#FDE68A',
+        'dark-risk-high': '#FB923C',
+        'dark-risk-high-bg': '#431407',
+        'dark-risk-high-text': '#FED7AA',
+        'dark-risk-critical': '#EF4444',
+        'dark-risk-critical-bg': '#450A0A',
+        'dark-risk-critical-text': '#FECACA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '72px',
+        'page-x': '40px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Minimal Enterprise Top Bar -->
+  <header class="h-16 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline px-gutter-xl flex items-center justify-between">
+    <div class="flex items-center gap-gutter-sm">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">hub</span>
+      </span>
+      <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">UBO</span>
+      <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">SERVICE TELEMETRY</span>
+    </div>
+
+    <button type="button" id="theme-toggle-btn" aria-label="Toggle color theme" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+      <span class="material-symbols-outlined text-body-md dark:hidden" aria-hidden="true">light_mode</span>
+      <span class="material-symbols-outlined text-body-md hidden dark:inline-block" aria-hidden="true">dark_mode</span>
+      <span class="dark:hidden">Light</span>
+      <span class="hidden dark:inline">Dark</span>
+    </button>
+  </header>
+
+  <!-- Centered 500/503 Maintenance Card -->
+  <main class="flex-1 flex items-center justify-center px-gutter-lg py-section-sm">
+    <div class="w-full max-w-xl rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div class="w-12 h-12 rounded-md bg-light-risk-high-bg dark:bg-dark-risk-high-bg text-light-risk-high-text dark:text-dark-risk-high-text flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">cloud_off</span>
+        </div>
+        <span class="px-gutter-sm py-gutter-xs rounded bg-light-risk-high-bg dark:bg-dark-risk-high-bg font-mono text-mono-sm text-light-risk-high-text dark:text-dark-risk-high-text">
+          HTTP 503 · UBO-5002
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">
+          Upstream Service Temporarily Unavailable
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+          An upstream national corporate registry connector timed out (<span class="font-mono">Error UBO-5002</span>). Our circuit breaker has tripped to protect workspace latency and is serving cached snapshots where available.
+        </p>
+      </div>
+
+      <!-- Circuit Breaker & Incident Reference Box -->
+      <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-sm font-mono text-mono-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Incident Reference ID</span>
+          <span class="text-light-on-surface dark:text-dark-on-surface">INC-2026-1212-884</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Circuit Breaker Status</span>
+          <span class="inline-flex items-center gap-1.5 text-light-risk-high-text dark:text-dark-risk-high-text">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-risk-high dark:bg-dark-risk-high"></span>
+            OPEN · stale_warning=true
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Affected Connector</span>
+          <span class="text-light-on-surface dark:text-dark-on-surface">UK Companies House Streaming API</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button type="button" id="retry-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+          <span>Retry Request</span>
+        </button>
+        <a href="#" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">monitoring</span>
+          <span>View System Status</span>
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+    document.getElementById('retry-btn').addEventListener('click', (e) => {
+      e.currentTarget.textContent = 'Retrying Connection...';
+    });
+  </script>
+
+
+</body></html>

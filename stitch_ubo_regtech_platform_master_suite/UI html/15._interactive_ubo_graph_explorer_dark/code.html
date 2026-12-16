@@ -1,0 +1,495 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive UBO Ownership Graph Explorer (Dark) — UBO Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#0F766E',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#E2E8F0',
+        'light-outline-strong': '#CBD5E1',
+        'light-trust': '#4F46E5',
+        'light-on-trust': '#FFFFFF',
+        'light-trust-container': '#EEF2FF',
+        'light-on-trust-container': '#3730A3',
+        'light-risk-low': '#10B981',
+        'light-risk-low-bg': '#ECFDF5',
+        'light-risk-low-text': '#065F46',
+        'light-risk-medium': '#F59E0B',
+        'light-risk-medium-bg': '#FFFBEB',
+        'light-risk-medium-text': '#92400E',
+        'light-risk-high': '#EA580C',
+        'light-risk-high-bg': '#FFF7ED',
+        'light-risk-high-text': '#9A3412',
+        'light-risk-critical': '#DC2626',
+        'light-risk-critical-bg': '#FEF2F2',
+        'light-risk-critical-text': '#991B1B',
+        'dark-primary': '#14B8A6',
+        'dark-on-primary': '#0B0F19',
+        'dark-primary-container': '#134E4A',
+        'dark-on-primary-container': '#99F6E4',
+        'dark-surface': '#0B0F19',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-container': '#111827',
+        'dark-surface-container-low': '#161F33',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#1E293B',
+        'dark-outline-strong': '#334155',
+        'dark-trust': '#818CF8',
+        'dark-on-trust': '#0B0F19',
+        'dark-trust-container': '#1E1B4B',
+        'dark-on-trust-container': '#C7D2FE',
+        'dark-risk-low': '#34D399',
+        'dark-risk-low-bg': '#064E3B',
+        'dark-risk-low-text': '#A7F3D0',
+        'dark-risk-medium': '#FBBF24',
+        'dark-risk-medium-bg': '#451A03',
+        'dark-risk-medium-text': '#FDE68A',
+        'dark-risk-high': '#FB923C',
+        'dark-risk-high-bg': '#431407',
+        'dark-risk-high-text': '#FED7AA',
+        'dark-risk-critical': '#EF4444',
+        'dark-risk-critical-bg': '#450A0A',
+        'dark-risk-critical-text': '#FECACA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '72px',
+        'page-x': '40px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar (Authenticated App Shell) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface-container dark:bg-dark-surface-container border-r border-light-outline dark:border-dark-outline flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-lg border-b border-light-outline dark:border-dark-outline flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">hub</span>
+            </span>
+            <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="headline-sm">UBO</span>
+            <span class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">v1.0</span>
+          </div>
+        </div>
+
+        <div class="px-gutter-md py-gutter-md border-b border-light-outline dark:border-dark-outline">
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ACTIVE TENANT</span>
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-light-risk-low-text dark:text-dark-risk-low-text">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-risk-low dark:bg-dark-risk-low"></span>
+                RLS
+              </span>
+            </div>
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Apex Global Bank AG</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">tnt_8842a1 · EU-WEST-1</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary Workspace Navigation" class="p-gutter-md flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">COMPLIANCE WORKSPACE</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">dashboard</span>
+              <span>Command Center</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">corporate_fare</span>
+              <span>Verified Entities</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add_business</span>
+              <span>New Verification</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">account_tree</span>
+              <span>Ownership Graph (Neo4j)</span>
+            </a>
+            <a href="#" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">verified_user</span>
+                <span>4-Eyes Cases</span>
+              </span>
+              <span class="px-gutter-xs py-0.5 rounded-full bg-light-risk-high-bg dark:bg-dark-risk-high-bg text-light-risk-high-text dark:text-dark-risk-high-text font-mono text-mono-sm">38</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">GOVERNANCE &amp; AUDIT</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">gavel</span>
+              <span>Regulatory Presets</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">history</span>
+              <span>SHA-256 Audit Logs</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">PERSONAL</span>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">manage_accounts</span>
+              <span>My Account &amp; Security</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-outline dark:border-dark-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-trust-container dark:bg-dark-trust-container text-light-on-trust-container dark:text-dark-on-trust-container flex items-center justify-center font-label text-label-lg shrink-0">
+            EV
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Elena Vance</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">MLRO · Senior Reviewer</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Graph Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top App Header -->
+      <header class="h-16 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Meridian Maritime Holdings Ltd</span>
+          <span class="px-gutter-xs py-0.5 rounded bg-light-risk-critical-bg dark:bg-dark-risk-critical-bg text-light-risk-critical-text dark:text-dark-risk-critical-text font-mono text-mono-sm">SHELL 84 · CIRCULAR S4</span>
+          <span class="hidden xl:inline-block font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">5493001KJTIIGC8Y1R12</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="theme-toggle-btn" aria-label="Toggle color theme" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-body-md dark:hidden" aria-hidden="true">light_mode</span>
+            <span class="material-symbols-outlined text-body-md hidden dark:inline-block" aria-hidden="true">dark_mode</span>
+            <span class="dark:hidden">Light</span>
+            <span class="hidden dark:inline">Dark</span>
+          </button>
+          <a href="#" class="shrink-0 whitespace-nowrap px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Export Dossier</a>
+        </div>
+      </header>
+
+      <!-- Top Graph Control Bar -->
+      <div class="bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Time Travel Slider -->
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-light-primary dark:text-dark-primary text-body-lg" aria-hidden="true">history</span>
+          <label for="as-of-slider" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">?as_of=</label>
+          <input id="as-of-slider" type="range" min="1" max="4" value="4" class="w-32 accent-light-primary dark:accent-dark-primary">
+          <span id="as-of-date" class="px-gutter-xs py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">2026-12-11 (Live)</span>
+        </div>
+
+        <!-- Hop Depth + Layout + Prong Toggle -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <label for="graph-hops" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hops:</label>
+            <select id="graph-hops" class="rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm px-gutter-xs py-1 focus:ring-0">
+              <option>3 Hops</option>
+              <option selected>6 Hops</option>
+              <option>10 Hops (Max)</option>
+            </select>
+          </div>
+
+          <div class="inline-flex rounded border border-light-outline-strong dark:border-dark-outline-strong overflow-hidden">
+            <button type="button" class="px-gutter-sm py-1 bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Hierarchical</button>
+            <button type="button" class="px-gutter-sm py-1 bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Force</button>
+          </div>
+
+          <div class="inline-flex rounded border border-light-outline-strong dark:border-dark-outline-strong overflow-hidden">
+            <button type="button" class="px-gutter-sm py-1 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Equity Prong</button>
+            <button type="button" class="px-gutter-sm py-1 bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Control Prong</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Bleed Cytoscape.js DAG Canvas + Right Slide-Out Node Inspector -->
+      <div class="flex-1 flex min-h-0">
+
+        <!-- Cytoscape.js DAG Canvas -->
+        <div class="flex-1 flex flex-col justify-between bg-light-surface dark:bg-dark-surface p-gutter-lg relative">
+          <div class="flex-1 flex items-center justify-center">
+            <svg viewBox="0 0 760 440" class="w-full max-w-[760px] h-auto" role="img" aria-label="Cytoscape.js UBO Ownership Graph showing Meridian Maritime Holdings Ltd, Vanguard Euro HoldCo, Apex SPV Shell, Orion Trust, and Natural Person UBOs">
+              <defs>
+                <marker id="edge-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant"></path>
+                </marker>
+                <marker id="edge-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="fill-light-risk-high dark:fill-dark-risk-high"></path>
+                </marker>
+                <marker id="edge-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="fill-light-risk-critical dark:fill-dark-risk-critical"></path>
+                </marker>
+              </defs>
+
+              <!-- Edges: :OWNS_EQUITY Solid Directed Arrows -->
+              <line x1="160" y1="68" x2="220" y2="148" stroke-width="2" class="stroke-light-on-surface-variant dark:stroke-dark-on-surface-variant" marker-end="url(#edge-slate)"></line>
+              <text x="150" y="114" class="fill-light-on-surface dark:fill-dark-on-surface font-mono text-[11px]">68.0%</text>
+
+              <line x1="590" y1="68" x2="530" y2="148" stroke-width="2.5" class="stroke-light-risk-critical dark:stroke-dark-risk-critical" marker-end="url(#edge-crimson)"></line>
+              <text x="572" y="114" class="fill-light-risk-critical-text dark:fill-dark-risk-critical-text font-mono text-[11px] font-semibold">57.0% (Nominee)</text>
+
+              <line x1="380" y1="78" x2="480" y2="148" stroke-width="2" class="stroke-light-trust dark:stroke-dark-trust" marker-end="url(#edge-slate)"></line>
+              <text x="438" y="108" class="fill-light-trust dark:fill-dark-trust font-mono text-[11px]">43.0% Trust</text>
+
+              <!-- Circular / Shell Loop (S4) -->
+              <path d="M 310 172 Q 380 128 450 172" fill="none" stroke-width="2.2" stroke-dasharray="5,3" class="stroke-light-risk-high dark:stroke-dark-risk-high" marker-end="url(#edge-amber)"></path>
+              <path d="M 450 198 Q 380 242 310 198" fill="none" stroke-width="2.2" stroke-dasharray="5,3" class="stroke-light-risk-high dark:stroke-dark-risk-high" marker-end="url(#edge-amber)"></path>
+              <text x="380" y="142" text-anchor="middle" class="fill-light-risk-high-text dark:fill-dark-risk-high-text font-mono text-[10px] font-semibold">S4 Cycle: 38.0%</text>
+
+              <line x1="250" y1="212" x2="340" y2="306" stroke-width="2" class="stroke-light-on-surface-variant dark:stroke-dark-on-surface-variant" marker-end="url(#edge-slate)"></line>
+              <text x="255" y="268" class="fill-light-on-surface dark:fill-dark-on-surface font-mono text-[11px]">50.0%</text>
+
+              <line x1="505" y1="216" x2="415" y2="306" stroke-width="2.5" class="stroke-light-risk-high dark:stroke-dark-risk-high" marker-end="url(#edge-amber)"></line>
+              <text x="476" y="268" class="fill-light-risk-high-text dark:fill-dark-risk-high-text font-mono text-[11px] font-semibold">50.0%</text>
+
+              <!-- NODE 1: NaturalPerson (UBO) - Teal Circle #0F766E -->
+              <circle cx="140" cy="48" r="24" class="fill-light-primary dark:fill-dark-primary"></circle>
+              <text x="140" y="52" text-anchor="middle" class="fill-light-on-primary dark:fill-dark-on-primary font-headline text-[11px] font-bold">ER</text>
+              <text x="140" y="88" text-anchor="middle" class="fill-light-on-surface dark:fill-dark-on-surface font-headline text-[11px] font-semibold">Elena Rostova</text>
+              <text x="140" y="102" text-anchor="middle" class="fill-light-primary dark:fill-dark-primary font-mono text-[10px]">UBO · 34.0% Eff.</text>
+
+              <!-- NODE 2: Trust / Foundation - Indigo Diamond #4F46E5 -->
+              <polygon points="380,22 410,48 380,74 350,48" class="fill-light-trust dark:fill-dark-trust"></polygon>
+              <text x="380" y="52" text-anchor="middle" class="fill-light-on-trust dark:fill-dark-on-trust font-headline text-[10px] font-bold">TR</text>
+              <text x="380" y="90" text-anchor="middle" class="fill-light-on-surface dark:fill-dark-on-surface font-headline text-[11px] font-semibold">Orion Trust (JE)</text>
+
+              <!-- NODE 3: NaturalPerson (PEP/Sanction) - Crimson Double Ring #DC2626 -->
+              <circle cx="610" cy="48" r="28" fill="none" stroke-width="2.5" class="stroke-light-risk-critical dark:stroke-dark-risk-critical"></circle>
+              <circle cx="610" cy="48" r="22" class="fill-light-risk-critical dark:fill-dark-risk-critical"></circle>
+              <text x="610" y="52" text-anchor="middle" class="fill-dark-on-surface font-headline text-[11px] font-bold">VP</text>
+              <text x="610" y="92" text-anchor="middle" class="fill-light-risk-critical-text dark:fill-dark-risk-critical-text font-headline text-[11px] font-bold">Viktor Petrov</text>
+              <text x="610" y="106" text-anchor="middle" class="fill-light-risk-critical-text dark:fill-dark-risk-critical-text font-mono text-[10px]">OFAC SDN · 28.5%</text>
+
+              <!-- NODE 4: LegalEntity (Transparent) - Slate Rounded Rectangle -->
+              <rect x="165" y="152" width="150" height="58" rx="8" class="fill-dark-outline stroke-light-outline-strong dark:stroke-dark-outline-strong" stroke-width="1.5"></rect>
+              <text x="240" y="177" text-anchor="middle" class="fill-light-surface font-headline text-[11px] font-semibold">Vanguard HoldCo SA</text>
+              <text x="240" y="194" text-anchor="middle" class="fill-dark-on-surface-variant font-mono text-[10px]">LU · LegalEntity</text>
+
+              <!-- NODE 5: LegalEntity (Shell >= 60) - Amber Dashed Hexagon -->
+              <polygon points="468,150 542,150 564,182 542,214 468,214 446,182" class="fill-light-risk-medium-bg dark:fill-dark-risk-medium-bg stroke-light-risk-medium dark:stroke-dark-risk-medium" stroke-width="2.5" stroke-dasharray="6,3"></polygon>
+              <text x="505" y="178" text-anchor="middle" class="fill-light-risk-high-text dark:fill-dark-risk-high-text font-headline text-[11px] font-bold">Apex SPV Cell 4</text>
+              <text x="505" y="195" text-anchor="middle" class="fill-light-risk-high-text dark:fill-dark-risk-high-text font-mono text-[10px]">VG · Shell 84 (S1/S4)</text>
+
+              <!-- NODE 6: Target Subject Entity -->
+              <rect x="285" y="310" width="190" height="64" rx="8" class="fill-dark-outline stroke-light-primary dark:stroke-dark-primary" stroke-width="2.5"></rect>
+              <text x="380" y="336" text-anchor="middle" class="fill-light-surface font-headline text-[12px] font-bold">Meridian Maritime Ltd</text>
+              <text x="380" y="354" text-anchor="middle" class="fill-dark-on-surface-variant font-mono text-[10px]">TARGET · GB · 5493001K...12</text>
+            </svg>
+          </div>
+
+          <!-- Section 25.2 Cytoscape.js Visual Encoding & Accessibility Legend -->
+          <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md font-body text-body-sm">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface">
+                <span class="w-3.5 h-3.5 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+                <span>Natural Person UBO</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-light-risk-critical-text dark:text-dark-risk-critical-text">
+                <span class="w-3.5 h-3.5 rounded-full bg-light-risk-critical dark:bg-dark-risk-critical ring-2 ring-light-risk-critical dark:ring-dark-risk-critical ring-offset-1"></span>
+                <span>PEP / Sanctioned</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-light-on-surface dark:text-dark-on-surface">
+                <span class="w-4 h-3 rounded-sm bg-dark-outline"></span>
+                <span>Legal Entity</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-light-risk-high-text dark:text-dark-risk-high-text">
+                <span class="w-3.5 h-3.5 rounded-sm border-2 border-dashed border-light-risk-medium dark:border-dark-risk-medium bg-light-risk-medium-bg dark:bg-dark-risk-medium-bg"></span>
+                <span>Suspected Shell (≥60)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-light-trust dark:text-dark-trust">
+                <span class="w-3 h-3 rotate-45 bg-light-trust dark:bg-dark-trust"></span>
+                <span>Trust / Foundation</span>
+              </span>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cypher 6-Hop · 184ms</span>
+          </div>
+        </div>
+
+        <!-- Right Slide-Out Node Inspector Drawer -->
+        <aside class="w-80 xl:w-96 shrink-0 bg-light-surface-container dark:bg-dark-surface-container border-l border-light-outline dark:border-dark-outline p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm border-b border-light-outline dark:border-dark-outline pb-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-risk-critical-text dark:text-dark-risk-critical-text">SELECTED NODE · PEP / SANCTIONED</span>
+              <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Viktor Petrov</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">np_01J9X4M901 · Hop 3</span>
+            </div>
+            <span class="px-gutter-xs py-0.5 rounded-full bg-light-risk-critical-bg dark:bg-dark-risk-critical-bg text-light-risk-critical-text dark:text-dark-risk-critical-text font-label text-label-sm">OFAC SDN</span>
+          </div>
+
+          <!-- Effective Ownership & Resolution Basis -->
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Effective Ownership</span>
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">28.50%</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">resolution_basis</span>
+              <span class="px-gutter-xs py-0.5 rounded bg-light-trust-container dark:bg-dark-trust-container text-light-on-trust-container dark:text-dark-on-trust-container font-mono text-mono-sm">EQUITY_PRONG</span>
+            </div>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Path: VP (57% Nominee) → Apex SPV (50%) → Meridian
+            </p>
+          </div>
+
+          <!-- Logged PII Unmask Toggle -->
+          <div class="rounded-md border border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Natural Person PII (AES-256)</span>
+              <button type="button" id="pii-toggle-btn" class="px-gutter-sm py-0.5 rounded border border-light-primary dark:border-dark-primary bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+                Unmask PII (Logged)
+              </button>
+            </div>
+            <dl class="flex flex-col gap-gutter-xs font-mono text-mono-sm">
+              <div class="flex justify-between gap-gutter-sm">
+                <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Passport / ID:</dt>
+                <dd id="pii-doc" class="text-light-on-surface dark:text-dark-on-surface">••••-••••-8841</dd>
+              </div>
+              <div class="flex justify-between gap-gutter-sm">
+                <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Date of Birth:</dt>
+                <dd id="pii-dob" class="text-light-on-surface dark:text-dark-on-surface">••••-••-19</dd>
+              </div>
+              <div class="flex justify-between gap-gutter-sm">
+                <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Nationality:</dt>
+                <dd class="text-light-on-surface dark:text-dark-on-surface">CY / RU</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Source Provenance -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Source Provenance</span>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-sm">
+              <li class="rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-xs flex items-center justify-between">
+                <span class="text-light-on-surface dark:text-dark-on-surface">BVI Nominee Deed OCR</span>
+                <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">96% conf</span>
+              </li>
+              <li class="rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-xs flex items-center justify-between">
+                <span class="text-light-on-surface dark:text-dark-on-surface">OFAC SDN #44912</span>
+                <span class="font-mono text-mono-sm text-light-risk-critical-text dark:text-dark-risk-critical-text">99% match</span>
+              </li>
+              <li class="rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-xs flex items-center justify-between">
+                <span class="text-light-on-surface dark:text-dark-on-surface">UK CH PSC #CH-99412</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">2026-10-04</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-auto pt-gutter-sm border-t border-light-outline dark:border-dark-outline flex flex-col gap-gutter-xs">
+            <button type="button" class="w-full py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Open 4-Eyes EDD Case</button>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var piiBtn = document.getElementById('pii-toggle-btn');
+      var piiDoc = document.getElementById('pii-doc');
+      var piiDob = document.getElementById('pii-dob');
+      var unmasked = false;
+      if (piiBtn && piiDoc && piiDob) {
+        piiBtn.addEventListener('click', function () {
+          unmasked = !unmasked;
+          piiDoc.textContent = unmasked ? 'CY-4410-8841' : '••••-••••-8841';
+          piiDob.textContent = unmasked ? '1974-03-19' : '••••-••-19';
+          piiBtn.textContent = unmasked ? 'Mask PII' : 'Unmask PII (Logged)';
+        });
+      }
+
+      var asOfSlider = document.getElementById('as-of-slider');
+      var asOfDate = document.getElementById('as-of-date');
+      var dates = ['2026-03-01', '2026-06-15', '2026-09-30', '2026-12-11 (Live)'];
+      if (asOfSlider && asOfDate) {
+        asOfSlider.addEventListener('input', function () {
+          asOfDate.textContent = dates[Number(asOfSlider.value) - 1] || '2026-12-11 (Live)';
+        });
+      }
+
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

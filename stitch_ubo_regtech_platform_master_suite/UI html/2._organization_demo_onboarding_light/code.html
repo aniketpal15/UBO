@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organization Demo &amp; Onboarding Request — UBO Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#0F766E',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#E2E8F0',
+        'light-outline-strong': '#CBD5E1',
+        'light-trust': '#4F46E5',
+        'light-on-trust': '#FFFFFF',
+        'light-trust-container': '#EEF2FF',
+        'light-on-trust-container': '#3730A3',
+        'light-risk-low': '#10B981',
+        'light-risk-low-bg': '#ECFDF5',
+        'light-risk-low-text': '#065F46',
+        'light-risk-medium': '#F59E0B',
+        'light-risk-medium-bg': '#FFFBEB',
+        'light-risk-medium-text': '#92400E',
+        'light-risk-high': '#EA580C',
+        'light-risk-high-bg': '#FFF7ED',
+        'light-risk-high-text': '#9A3412',
+        'light-risk-critical': '#DC2626',
+        'light-risk-critical-bg': '#FEF2F2',
+        'light-risk-critical-text': '#991B1B',
+        'dark-primary': '#14B8A6',
+        'dark-on-primary': '#0B0F19',
+        'dark-primary-container': '#134E4A',
+        'dark-on-primary-container': '#99F6E4',
+        'dark-surface': '#0B0F19',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-container': '#111827',
+        'dark-surface-container-low': '#161F33',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#1E293B',
+        'dark-outline-strong': '#334155',
+        'dark-trust': '#818CF8',
+        'dark-on-trust': '#0B0F19',
+        'dark-trust-container': '#1E1B4B',
+        'dark-on-trust-container': '#C7D2FE',
+        'dark-risk-low': '#34D399',
+        'dark-risk-low-bg': '#064E3B',
+        'dark-risk-low-text': '#A7F3D0',
+        'dark-risk-medium': '#FBBF24',
+        'dark-risk-medium-bg': '#451A03',
+        'dark-risk-medium-text': '#FDE68A',
+        'dark-risk-high': '#FB923C',
+        'dark-risk-high-bg': '#431407',
+        'dark-risk-high-text': '#FED7AA',
+        'dark-risk-critical': '#EF4444',
+        'dark-risk-critical-bg': '#450A0A',
+        'dark-risk-critical-text': '#FECACA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '72px',
+        'page-x': '40px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Top Navigation -->
+    <header class="sticky top-0 z-40 border-b border-light-outline dark:border-dark-outline bg-light-surface/95 dark:bg-dark-surface/95">
+      <div class="max-w-7xl mx-auto px-page-x h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="#" class="flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">hub</span>
+            </span>
+            <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="headline-sm">UBO</span>
+            <span class="hidden sm:inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">v1.0</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="#" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Capabilities</a>
+            <a href="#" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Regulations</a>
+            <a href="#" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Security</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline dark:border-dark-outline transition-colors duration-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-headline-sm dark:hidden" aria-hidden="true">dark_mode</span>
+            <span class="material-symbols-outlined text-headline-sm hidden dark:inline-block" aria-hidden="true">light_mode</span>
+          </button>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline dark:border-dark-outline font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+            <span data-design-text-token="label-lg">Client Portal Sign In</span>
+          </button>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90">
+            <span data-design-text-token="label-lg">Book Demo</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 py-section-sm">
+      <div class="max-w-7xl mx-auto px-page-x grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Column: Tenant Provisioning Architecture Summary -->
+        <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">MODULE F1 · TENANT PROVISIONING</span>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">
+              Request an Isolated Enterprise Sandbox
+            </h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Provision a dedicated multi-tenant UBO environment for your bank, fintech, or law firm with pre-seeded offshore shell topologies and live OIDC/SAML 2.0 SSO.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="p-gutter-lg rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-sm text-light-primary dark:text-dark-primary" aria-hidden="true">database</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Dedicated PostgreSQL RLS &amp; Neo4j Partition</h2>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+                Enforces <span class="font-mono text-mono-sm">app.current_tenant_id</span> row-level security, isolated graph partition tags, and a dedicated KMS data-encryption key (DEK).
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="p-gutter-lg rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-sm text-light-trust dark:text-dark-trust" aria-hidden="true">public</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Immutable Regional Data Residency</h2>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+                Pin PostgreSQL, Neo4j, and S3 document storage to <span class="font-mono text-mono-sm">EU (eu-central-1)</span>, <span class="font-mono text-mono-sm">US (us-east-1)</span>, or <span class="font-mono text-mono-sm">UK (eu-west-2)</span>.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="p-gutter-lg rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-sm text-light-risk-low dark:text-dark-risk-low" aria-hidden="true">science</span>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">6 Pre-Seeded Shell Topologies</h2>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+                Test 10-hop offshore layering, circular cross-holdings, split-threshold structuring (24.5% x 4), nominee directors, dual-class voting, and Cayman PCCs out of the box.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Right Column: B2B Organization Intake Form -->
+        <div class="lg:col-span-7">
+          <form onsubmit="submitOnboarding(event)" class="p-gutter-xl rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline flex flex-col gap-gutter-lg">
+            <div class="border-b border-light-outline dark:border-dark-outline pb-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Organization Provisioning Intake</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">For Banks, Fintechs, and Law Firms · Instant Sandbox Qualification</p>
+              </div>
+              <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant">POST /superadmin/tenants</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <!-- Legal Organization Name -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="md:col-span-2 flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Legal Organization Name *</span>
+                <input id="org-name" type="text" required placeholder="e.g., Meridian Clearing Bank AG" class="w-full rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md px-gutter-md py-gutter-sm placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">2–120 characters; used for tenant slug &amp; SAML entity ID</span>
+              </label>
+
+              <!-- Country / Jurisdiction -->
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Country / Jurisdiction *</span>
+                <select required class="w-full rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <option value="GB">United Kingdom (GB) — London Residency</option>
+                  <option value="DE">Germany (DE) — EU Frankfurt Residency</option>
+                  <option value="LU">Luxembourg (LU) — EU Frankfurt Residency</option>
+                  <option value="US">United States (US) — Virginia Residency</option>
+                  <option value="SG">Singapore (SG) — APAC / EU Residency</option>
+                  <option value="CH">Switzerland (CH) — EU Frankfurt Residency</option>
+                </select>
+              </label>
+
+              <!-- Institution Type -->
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Institution Type *</span>
+                <select required class="w-full rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <option value="BANK">Commercial / Investment Bank</option>
+                  <option value="FINTECH">Fintech / EMI / Payment Institution</option>
+                  <option value="LAW_FIRM">Law Firm / Corporate Service Provider</option>
+                  <option value="ASSET_MGR">Asset Manager / Private Equity</option>
+                </select>
+              </label>
+
+              <!-- Expected Monthly API Volume -->
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Expected Monthly API Volume *</span>
+                <select required class="w-full rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <option value="10000">10,000 verifications / mo (Starter)</option>
+                  <option value="100000" selected>100,000 verifications / mo (Growth)</option>
+                  <option value="1000000">1,000,000+ verifications / mo (Enterprise)</option>
+                </select>
+              </label>
+
+              <!-- Compliance Officer Email -->
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Compliance Officer Email *</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-3 text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none" aria-hidden="true">mail</span>
+                  <input type="email" required placeholder="mlro@meridianbank.ch" inputmode="email" class="w-full rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md pl-10 pr-gutter-md py-gutter-sm placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+                </div>
+              </label>
+            </div>
+
+            <!-- Regulatory Presets Needed -->
+            <fieldset class="flex flex-col gap-gutter-sm">
+              <legend class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface mb-gutter-xs" data-design-text-token="label-md">Regulatory Presets Needed</legend>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <label class="flex items-start gap-gutter-sm p-gutter-md rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface cursor-pointer hover:border-light-primary dark:hover:border-dark-primary">
+                  <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-strong dark:border-dark-outline-strong text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">FATF Rec. 24 &amp; 25</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">25% threshold + Trust &amp; SMO fallback</span>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-gutter-sm p-gutter-md rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface cursor-pointer hover:border-light-primary dark:hover:border-dark-primary">
+                  <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-strong dark:border-dark-outline-strong text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">EU AMLD6 / AMLR</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">25% + 1 share (10% high-risk override)</span>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-gutter-sm p-gutter-md rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface cursor-pointer hover:border-light-primary dark:hover:border-dark-primary">
+                  <input type="checkbox" class="mt-0.5 rounded border-light-outline-strong dark:border-dark-outline-strong text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">US FinCEN CTA</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Equity + Substantial Control dual-prong</span>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-gutter-sm p-gutter-md rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface cursor-pointer hover:border-light-primary dark:hover:border-dark-primary">
+                  <input type="checkbox" class="mt-0.5 rounded border-light-outline-strong dark:border-dark-outline-strong text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">UK ECCTA / PSC</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Companies House PSC API reconciliation</span>
+                  </div>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Confirmation Banner (Hidden until submit) -->
+            <div id="sandbox-confirmation" hidden class="p-gutter-md rounded bg-light-risk-low-bg dark:bg-dark-risk-low-bg border border-light-risk-low dark:border-dark-risk-low flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-sm text-light-risk-low-text dark:text-dark-risk-low-text" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-risk-low-text dark:text-dark-risk-low-text">Enterprise Sandbox Provisioning Queued</span>
+                <span class="font-mono text-mono-sm text-light-risk-low-text dark:text-dark-risk-low-text">tenant_id: tnt_01J9X8M4Q2 · OIDC/MFA invite dispatched</span>
+              </div>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-gutter-md">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Includes 14-day sandbox API key &amp; MLRO 4-eyes demo</span>
+              <!-- COMPONENT: button-with-icon -->
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">shield_lock</span>
+                <span data-design-text-token="label-lg">Request Enterprise Sandbox</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="bg-light-surface-container dark:bg-dark-surface-container border-t border-light-outline dark:border-dark-outline py-section-sm">
+      <div class="max-w-7xl mx-auto px-page-x flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">UBO Platform</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">© 2026 UBO RegTech Inc. All rights reserved.</span>
+        </div>
+        <nav aria-label="Footer" class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Organization Onboarding</a>
+          <a href="#" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Privacy &amp; Regulatory Compliance</a>
+          <a href="#" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Terms &amp; SLA Whitepaper</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function submitOnboarding(e) {
+      e.preventDefault();
+      document.getElementById('sandbox-confirmation').removeAttribute('hidden');
+    }
+  </script>
+
+
+</body></html>

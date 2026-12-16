@@ -1,0 +1,16 @@
+-- Enable required extensions and create non-superuser application role for strict RLS enforcement
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ubo_app') THEN
+    CREATE ROLE ubo_app LOGIN PASSWORD 'ubo_app_dev_pass' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+  END IF;
+END
+$$;
+
+GRANT CONNECT ON DATABASE ubo TO ubo_app;
+GRANT USAGE ON SCHEMA public TO ubo_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ubo_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ubo_app;

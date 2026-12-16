@@ -1,0 +1,35 @@
+# Dependencies & Build
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.next/
+dist/
+build/
+
+# Environment & Secrets
+.env
+*.local
+*.pem
+*.key
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs & Scratch
+*.log
+scratch/
+graphify-out/
+
+# TypeScript / Test Artifacts
+*.tsbuildinfo
+.coverage
+htmlcov/
+playwright-report/
+test-results/
+*.db
+*.sqlite3

@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tenant Provisioning &amp; Billing — UBO Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0F766E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CCFBF1',
+        'light-on-primary-container': '#0F766E',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#E2E8F0',
+        'light-outline-strong': '#CBD5E1',
+        'light-trust': '#4F46E5',
+        'light-on-trust': '#FFFFFF',
+        'light-trust-container': '#EEF2FF',
+        'light-on-trust-container': '#3730A3',
+        'light-risk-low': '#10B981',
+        'light-risk-low-bg': '#ECFDF5',
+        'light-risk-low-text': '#065F46',
+        'light-risk-medium': '#F59E0B',
+        'light-risk-medium-bg': '#FFFBEB',
+        'light-risk-medium-text': '#92400E',
+        'light-risk-high': '#EA580C',
+        'light-risk-high-bg': '#FFF7ED',
+        'light-risk-high-text': '#9A3412',
+        'light-risk-critical': '#DC2626',
+        'light-risk-critical-bg': '#FEF2F2',
+        'light-risk-critical-text': '#991B1B',
+        'dark-primary': '#14B8A6',
+        'dark-on-primary': '#0B0F19',
+        'dark-primary-container': '#134E4A',
+        'dark-on-primary-container': '#99F6E4',
+        'dark-surface': '#0B0F19',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-container': '#111827',
+        'dark-surface-container-low': '#161F33',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#1E293B',
+        'dark-outline-strong': '#334155',
+        'dark-trust': '#818CF8',
+        'dark-on-trust': '#0B0F19',
+        'dark-trust-container': '#1E1B4B',
+        'dark-on-trust-container': '#C7D2FE',
+        'dark-risk-low': '#34D399',
+        'dark-risk-low-bg': '#064E3B',
+        'dark-risk-low-text': '#A7F3D0',
+        'dark-risk-medium': '#FBBF24',
+        'dark-risk-medium-bg': '#451A03',
+        'dark-risk-medium-text': '#FDE68A',
+        'dark-risk-high': '#FB923C',
+        'dark-risk-high-bg': '#431407',
+        'dark-risk-high-text': '#FED7AA',
+        'dark-risk-critical': '#EF4444',
+        'dark-risk-critical-bg': '#450A0A',
+        'dark-risk-critical-text': '#FECACA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '72px',
+        'page-x': '40px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar (Platform Super-Admin Console) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface-container dark:bg-dark-surface-container border-r border-light-outline dark:border-dark-outline flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-lg border-b border-light-outline dark:border-dark-outline flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-trust dark:bg-dark-trust text-light-on-trust dark:text-dark-on-trust">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">admin_panel_settings</span>
+            </span>
+            <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="headline-sm">UBO</span>
+            <span class="px-gutter-xs py-0.5 rounded bg-light-trust-container dark:bg-dark-trust-container font-mono text-mono-sm text-light-on-trust-container dark:text-dark-on-trust-container">TIER-1</span>
+          </div>
+        </div>
+
+        <div class="px-gutter-md py-gutter-md border-b border-light-outline dark:border-dark-outline">
+          <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline p-gutter-sm flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">PLATFORM SCOPE</span>
+              <span class="inline-flex items-center gap-1 font-mono text-mono-sm text-light-risk-low-text dark:text-dark-risk-low-text">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-risk-low dark:bg-dark-risk-low"></span>
+                MULTI-AZ
+              </span>
+            </div>
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Global SaaS Control Plane</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">EU · US · UK Residency</span>
+          </div>
+        </div>
+
+        <nav aria-label="Super-Admin Navigation" class="p-gutter-md flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">PLATFORM SUPER-ADMIN</span>
+            <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">domain_add</span>
+              <span>Tenants &amp; Billing</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">hub</span>
+              <span>Dataset Connectors</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">monitoring</span>
+              <span>Pipelines &amp; DLQ</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">policy</span>
+              <span>Regulatory Presets</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-outline dark:border-dark-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-trust-container dark:bg-dark-trust-container text-light-on-trust-container dark:text-dark-on-trust-container flex items-center justify-center font-label text-label-lg shrink-0">
+            SA
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Nadia Lindholm</p>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">SUPER_ADMIN · Break-Glass</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top App Header -->
+      <header class="h-16 bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span>Platform Super-Admin</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Tenant Provisioning &amp; Billing</span>
+          </nav>
+          <span class="hidden xl:inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-full bg-light-trust-container dark:bg-dark-trust-container text-light-on-trust-container dark:text-dark-on-trust-container font-mono text-mono-sm">
+            <span>POSTGRESQL RLS + KMS REGION PINNING</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="theme-toggle-btn" aria-label="Toggle color theme" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-body-md dark:hidden" aria-hidden="true">light_mode</span>
+            <span class="material-symbols-outlined text-body-md hidden dark:inline-block" aria-hidden="true">dark_mode</span>
+            <span class="dark:hidden">Light</span>
+            <span class="hidden dark:inline">Dark</span>
+          </button>
+          <span class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">/superadmin/tenants</span>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main class="flex-1 px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">
+              Tenant Provisioning &amp; Billing
+            </h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Provision isolated B2B financial tenants with regional KMS residency pinning and monitor real-time Redis API quota utilization.
+            </p>
+          </div>
+          <button type="button" id="provision-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">add_business</span>
+            <span>Provision New Tenant</span>
+          </button>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ACTIVE B2B TENANTS</span>
+            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">42</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ENTERPRISE TIER</span>
+            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">18</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">MONTHLY API CALLS</span>
+            <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">14.8M</span>
+          </div>
+          <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">QUOTA OVERAGE ALERTS</span>
+            <span class="font-headline text-headline-md text-light-risk-high-text dark:text-dark-risk-high-text">2</span>
+          </div>
+        </div>
+
+        <!-- Master Tenant Table -->
+        <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                  <th class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ORGANIZATION &amp; SLUG</th>
+                  <th class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">TIER</th>
+                  <th class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RESIDENCY</th>
+                  <th class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">MONTHLY REDIS API QUOTA</th>
+                  <th class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">STATUS</th>
+                  <th class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline dark:divide-dark-outline text-body-sm">
+                <tr>
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Apex Global Bank AG</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">apex-global-bank · tnt_8842a1</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded bg-light-trust-container dark:bg-dark-trust-container text-light-on-trust-container dark:text-dark-on-trust-container font-mono text-mono-sm">ENTERPRISE</span></td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm">EU (Frankfurt)</span></td>
+                  <td class="px-gutter-sm py-gutter-md w-64">
+                    <div class="flex flex-col gap-1">
+                      <div class="flex justify-between font-mono text-mono-sm"><span>1,840,200 / 2,500,000</span><span>74%</span></div>
+                      <div class="w-full h-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+                        <div class="h-full bg-light-primary dark:bg-dark-primary w-3/4"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-light-risk-low-bg dark:bg-dark-risk-low-bg text-light-risk-low-text dark:text-dark-risk-low-text font-mono text-mono-sm">ACTIVE</span></td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" class="px-gutter-sm py-1 rounded border border-light-outline dark:border-dark-outline font-label text-label-md">Edit Quota</button>
+                      <button type="button" class="px-gutter-sm py-1 rounded border border-light-risk-critical dark:border-dark-risk-critical text-light-risk-critical-text dark:text-dark-risk-critical-text font-label text-label-md">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">ClearLedger Payments Inc.</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">clearledger-us · tnt_4910c3</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm">GROWTH</span></td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm">US (Virginia)</span></td>
+                  <td class="px-gutter-sm py-gutter-md w-64">
+                    <div class="flex flex-col gap-1">
+                      <div class="flex justify-between font-mono text-mono-sm text-light-risk-high-text dark:text-dark-risk-high-text"><span>485,000 / 500,000</span><span>97%</span></div>
+                      <div class="w-full h-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+                        <div class="h-full bg-light-risk-high dark:bg-dark-risk-high w-11/12"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-light-risk-low-bg dark:bg-dark-risk-low-bg text-light-risk-low-text dark:text-dark-risk-low-text font-mono text-mono-sm">ACTIVE</span></td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" class="px-gutter-sm py-1 rounded border border-light-outline dark:border-dark-outline font-label text-label-md">Edit Quota</button>
+                      <button type="button" class="px-gutter-sm py-1 rounded border border-light-risk-critical dark:border-dark-risk-critical text-light-risk-critical-text dark:text-dark-risk-critical-text font-label text-label-md">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Mayfair Corporate Law LLP</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">mayfair-law-uk · tnt_1129b7</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm">STARTER</span></td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline dark:border-dark-outline font-mono text-mono-sm">UK (London)</span></td>
+                  <td class="px-gutter-sm py-gutter-md w-64">
+                    <div class="flex flex-col gap-1">
+                      <div class="flex justify-between font-mono text-mono-sm"><span>42,100 / 100,000</span><span>42%</span></div>
+                      <div class="w-full h-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+                        <div class="h-full bg-light-primary dark:bg-dark-primary w-2/5"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-light-risk-critical-bg dark:bg-dark-risk-critical-bg text-light-risk-critical-text dark:text-dark-risk-critical-text font-mono text-mono-sm">SUSPENDED</span></td>
+                  <td class="px-gutter-sm py-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" class="px-gutter-sm py-1 rounded border border-light-outline dark:border-dark-outline font-label text-label-md">Edit Quota</button>
+                      <button type="button" class="px-gutter-sm py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Reactivate</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Provision New Tenant Modal (Section 18.2) -->
+  <div id="provision-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/50 dark:bg-dark-surface/80 flex items-center justify-center p-gutter-lg">
+    <div class="w-full max-w-lg rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Provision New Tenant (Section 18.2)</h2>
+        <button type="button" id="close-provision-modal" aria-label="Close modal" class="p-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+        <label class="md:col-span-2 flex flex-col gap-1">
+          <span class="font-label text-label-md">Organization Legal Name</span>
+          <input type="text" placeholder="e.g., Nordiska Handelsbank AB" class="rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-3 py-2 text-body-md">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md">Tenant Slug (SSO Routing)</span>
+          <input type="text" placeholder="nordiska-bank" class="rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-3 py-2 font-mono text-mono-sm">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md">Subscription Tier</span>
+          <select class="rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-3 py-2 font-mono text-mono-sm">
+            <option>STARTER</option>
+            <option>GROWTH</option>
+            <option selected>ENTERPRISE</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md">Data Residency Region</span>
+          <select class="rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-3 py-2 text-body-md">
+            <option>EU (Frankfurt)</option>
+            <option>US (Virginia)</option>
+            <option>UK (London)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md">Monthly API Quota</span>
+          <input type="number" value="1000000" class="rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-3 py-2 font-mono text-mono-sm">
+        </label>
+        <label class="md:col-span-2 flex flex-col gap-1">
+          <span class="font-label text-label-md">Initial Tenant Admin Email</span>
+          <input type="email" placeholder="compliance-admin@nordiskabank.se" class="rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-3 py-2 text-body-md">
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline dark:border-dark-outline">
+        <button type="button" id="cancel-provision-modal" class="px-gutter-md py-gutter-xs rounded border border-light-outline dark:border-dark-outline font-label text-label-md">Cancel</button>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Initialize RLS &amp; Provision</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.addEventListener('click', function () { document.documentElement.classList.toggle('dark'); });
+      var openBtn = document.getElementById('provision-btn');
+      var modal = document.getElementById('provision-modal');
+      var closeBtn = document.getElementById('close-provision-modal');
+      var cancelBtn = document.getElementById('cancel-provision-modal');
+      if (openBtn && modal) openBtn.addEventListener('click', function () { modal.removeAttribute('hidden'); });
+      if (closeBtn && modal) closeBtn.addEventListener('click', function () { modal.setAttribute('hidden', ''); });
+      if (cancelBtn && modal) cancelBtn.addEventListener('click', function () { modal.setAttribute('hidden', ''); });
+    })();
+  </script>
+
+
+</body></html>

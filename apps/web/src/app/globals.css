@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --ubo-primary: #0F766E;
+  --ubo-on-primary: #FFFFFF;
+  --ubo-primary-container: #CCFBF1;
+  --ubo-surface: #F8FAFC;
+  --ubo-on-surface: #0F172A;
+  --ubo-surface-container: #FFFFFF;
+  --ubo-surface-container-low: #F1F5F9;
+  --ubo-on-surface-variant: #475569;
+  --ubo-outline: #E2E8F0;
+  --ubo-trust: #4F46E5;
+  --ubo-risk-low: #10B981;
+  --ubo-risk-medium: #F59E0B;
+  --ubo-risk-high: #EA580C;
+  --ubo-risk-critical: #DC2626;
+}
+
+.dark {
+  --ubo-primary: #14B8A6;
+  --ubo-on-primary: #0B0F19;
+  --ubo-primary-container: #134E4A;
+  --ubo-surface: #0B0F19;
+  --ubo-on-surface: #F8FAFC;
+  --ubo-surface-container: #111827;
+  --ubo-surface-container-low: #161F33;
+  --ubo-on-surface-variant: #94A3B8;
+  --ubo-outline: #1E293B;
+  --ubo-trust: #818CF8;
+  --ubo-risk-low: #34D399;
+  --ubo-risk-medium: #FBBF24;
+  --ubo-risk-high: #FB923C;
+  --ubo-risk-critical: #EF4444;
+}
+
+body {
+  background-color: var(--ubo-surface);
+  color: var(--ubo-on-surface);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
