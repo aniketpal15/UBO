@@ -24,7 +24,7 @@
 6. [Quick Start — Full-Stack Docker Compose (Recommended)](#-quick-start--full-stack-docker-compose-recommended)
 7. [Quick Start — Local Development (Without Containerized App)](#-quick-start--local-development-without-containerized-app)
 8. [Real-World Data Ingestion (GLEIF + SEC EDGAR + OFAC)](#-real-world-data-ingestion-gleif--sec-edgar--ofac)
-9. [2-Tier Multi-Tenant RBAC & Seeded Credentials](#-2-tier-multi-tenant-rbac--seeded-credentials)
+9. [2-Tier Multi-Tenant RBAC & Access Model](#-2-tier-multi-tenant-rbac--access-model)
 10. [Frontend Routes & UI Map](#-frontend-routes--ui-map)
 11. [Backend API Routers & Endpoints](#-backend-api-routers--endpoints)
 12. [Testing, Benchmarks & Verification](#-testing-benchmarks--verification)
@@ -322,24 +322,24 @@ docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec
 
 ---
 
-## 🔐 2-Tier Multi-Tenant RBAC & Seeded Credentials
+## 🔐 2-Tier Multi-Tenant RBAC & Access Model
 
 The platform separates **Tier 1 Platform Administration** (`tenant_id = null`) from **Tier 2 Tenant Operations** (`tenant_id != null`):
 
-### Seeded Development Accounts (`services/api/db/seed.py`)
-> **Default password for all seeded accounts:** `UboDevPass!2026` *(MFA disabled by default; leave TOTP blank or `000000`)*
+### Role Hierarchy & Navigation Scope
 
-| Role | Email | Tenant | Post-Login Landing | Sidebar Tabs Visible |
-| :--- | :--- | :--- | :--- | :--- |
-| **`SUPER_ADMIN`** | `superadmin@ubo.local` | *None (Platform-level)* | `/super-admin` | `Super Admin` |
-| **`TENANT_ADMIN`** | `admin@alpha.local` | Alpha Bank AG | `/admin` | 7 Tenant Workspace Tabs + `Admin` |
-| **`MLRO`** | `mlro@alpha.local` | Alpha Bank AG | `/` | 7 Tenant Workspace Tabs |
-| **`ANALYST`** | `analyst@alpha.local` | Alpha Bank AG | `/` | 7 Tenant Workspace Tabs |
-| **`AUDITOR`** | `auditor@alpha.local` | Alpha Bank AG | `/` | 7 Tenant Workspace Tabs |
-| **`ANALYST`** | `analyst@beta.local` | Beta FinTech Ltd | `/` | 7 Tenant Workspace Tabs |
+| Role | Scope | Post-Login Landing | Sidebar Tabs Visible |
+| :--- | :--- | :--- | :--- |
+| **`SUPER_ADMIN`** | *Platform-level (`tenant_id = null`)* | `/super-admin` | `Super Admin` |
+| **`TENANT_ADMIN`** | Tenant Organization | `/admin` | 7 Tenant Workspace Tabs + `Admin` |
+| **`MLRO`** | Tenant Organization | `/` | 7 Tenant Workspace Tabs |
+| **`ANALYST`** | Tenant Organization | `/` | 7 Tenant Workspace Tabs |
+| **`AUDITOR`** | Tenant Organization | `/` | 7 Tenant Workspace Tabs |
+
+> Provisioning and initial tenant/admin setup are managed via `services/api/db/seed.py` locally or through the Tier 1 `/super-admin` and Tier 2 `/admin` panels.
 
 ### Why `SUPER_ADMIN` Cannot Open Tenant Tabs (`UBO-1004`)
-By design, **Platform Super Admin** (`superadmin@ubo.local`) has `tenant_id = null` and manages **tenants, regulatory presets, connectors, and DLQs** on `/super-admin`. All tenant operational endpoints enforce strict multi-tenant isolation (`403 UBO-1004: Tenant context required`) so platform operators cannot cross into private tenant compliance data. To test Entity Registry, EDD Cases, Dossiers, Monitoring, or Audit Trail, sign in as a tenant account (e.g., `admin@alpha.local`, `analyst@alpha.local`, or `mlro@alpha.local`).
+By design, **Platform Super Admin** (`SUPER_ADMIN`) has `tenant_id = null` and manages **tenants, regulatory presets, connectors, and DLQs** on `/super-admin`. All tenant operational endpoints enforce strict multi-tenant isolation (`403 UBO-1004: Tenant context required`) so platform operators cannot cross into private tenant compliance data. To use Entity Registry, EDD Cases, Dossiers, Monitoring, or Audit Trail, sign in with a tenant-scoped account.
 
 ### 4-Eyes Compliance Workflow
 1. **`ANALYST`** ingests an entity (`/entities/new`) and proposes an EDD case decision (`/cases`).
@@ -424,7 +424,7 @@ Invoke-WebRequest -Uri http://localhost:3000/login -UseBasicParsing | Select-Obj
 
 | Symptom | Cause | Resolution |
 | :--- | :--- | :--- |
-| **`UBO-1004: Tenant context required`** | Logged in as `superadmin@ubo.local` (`tenant_id = null`) and hitting a tenant-scoped API | Expected security isolation. Use `/super-admin` for platform management, or log in as a tenant account (`admin@alpha.local` / `analyst@alpha.local` / `mlro@alpha.local`). |
-| **`Role TENANT_ADMIN lacks permission ...`** | Action is reserved for another compliance role (e.g., `MLRO` for case approval, `ANALYST` for proposing/uploading docs) | Sign in with the appropriate 4-Eyes role (`mlro@alpha.local` or `analyst@alpha.local`). |
+| **`UBO-1004: Tenant context required`** | Logged in as `SUPER_ADMIN` (`tenant_id = null`) and hitting a tenant-scoped API | Expected security isolation. Use `/super-admin` for platform management, or log in with a tenant-scoped account. |
+| **`Role TENANT_ADMIN lacks permission ...`** | Action is reserved for another compliance role (e.g., `MLRO` for case approval, `ANALYST` for proposing/uploading docs) | Sign in with the appropriate 4-Eyes role (`MLRO` or `ANALYST`). |
 | **PostgreSQL `psql` inside Docker** | Container uses `$POSTGRES_USER` and `$POSTGRES_DB` from `.env` | Run: `docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` |
 | **Frontend changes not showing on `:3000`** | Running containerized `ubo-web` image | Rebuild `web`: `docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build --no-deps web` |
