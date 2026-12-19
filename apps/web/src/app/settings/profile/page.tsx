@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { KeyRound, LogOut, ShieldCheck, UserCheck } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { SignOutConfirmModal } from "@/components/SignOutConfirmModal";
 import { useAuth } from "@/context/AuthContext";
 import { AuthMe, uboApi } from "@/lib/api";
 
 export default function ProfileSettingsPage() {
   const { session, logout } = useAuth();
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [profile, setProfile] = useState<AuthMe | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [profileMsg, setProfileMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -258,7 +260,7 @@ export default function ProfileSettingsPage() {
               </div>
               <button
                 type="button"
-                onClick={logout}
+                onClick={() => setSignOutConfirmOpen(true)}
                 className="flex items-center gap-2 rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] px-3.5 py-2 text-xs font-medium text-[var(--ubo-risk-critical)] transition-colors hover:bg-[var(--ubo-surface-container-low)]"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -268,6 +270,15 @@ export default function ProfileSettingsPage() {
           </section>
         </div>
       </div>
+
+      <SignOutConfirmModal
+        open={signOutConfirmOpen}
+        onCancel={() => setSignOutConfirmOpen(false)}
+        onConfirm={() => {
+          setSignOutConfirmOpen(false);
+          logout();
+        }}
+      />
     </AppShell>
   );
 }

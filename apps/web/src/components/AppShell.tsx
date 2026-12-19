@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { SignOutConfirmModal } from "@/components/SignOutConfirmModal";
 import {
   Activity,
   Building2,
@@ -27,14 +28,16 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { AuthMe, uboApi } from "@/lib/api";
 
+const TENANT_ROLES = ["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR"];
+
 const NAV_ITEMS = [
-  { href: "/", label: "Command Center", icon: LayoutDashboard },
-  { href: "/entities", label: "Entity Registry", icon: Building2 },
-  { href: "/entities/new", label: "New Verification", icon: PlusCircle },
-  { href: "/cases", label: "EDD & Case Queue", icon: ClipboardCheck },
-  { href: "/dossiers", label: "Dossiers & Reports", icon: FileText },
-  { href: "/monitoring", label: "Delta Monitoring", icon: Activity },
-  { href: "/audit", label: "Audit Trail", icon: FileSearch },
+  { href: "/", label: "Command Center", icon: LayoutDashboard, roles: TENANT_ROLES },
+  { href: "/entities", label: "Entity Registry", icon: Building2, roles: TENANT_ROLES },
+  { href: "/entities/new", label: "New Verification", icon: PlusCircle, roles: TENANT_ROLES },
+  { href: "/cases", label: "EDD & Case Queue", icon: ClipboardCheck, roles: TENANT_ROLES },
+  { href: "/dossiers", label: "Dossiers & Reports", icon: FileText, roles: TENANT_ROLES },
+  { href: "/monitoring", label: "Delta Monitoring", icon: Activity, roles: TENANT_ROLES },
+  { href: "/audit", label: "Audit Trail", icon: FileSearch, roles: TENANT_ROLES },
   { href: "/admin", label: "Admin", icon: Settings2, roles: ["TENANT_ADMIN"] },
   { href: "/super-admin", label: "Super Admin", icon: Crown, roles: ["SUPER_ADMIN", "PLATFORM_SUPER_ADMIN"] },
 ];
@@ -56,6 +59,7 @@ export function AppShell({
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [profile, setProfile] = useState<AuthMe | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -326,7 +330,7 @@ export function AppShell({
                       type="button"
                       onClick={() => {
                         setAccountOpen(false);
-                        logout();
+                        setSignOutConfirmOpen(true);
                       }}
                       className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ubo-risk-critical)] transition-colors hover:bg-[var(--ubo-surface-container-low)]"
                     >
@@ -342,6 +346,15 @@ export function AppShell({
 
         <main className="flex-1 p-4 sm:p-6">{children}</main>
       </div>
+
+      <SignOutConfirmModal
+        open={signOutConfirmOpen}
+        onCancel={() => setSignOutConfirmOpen(false)}
+        onConfirm={() => {
+          setSignOutConfirmOpen(false);
+          logout();
+        }}
+      />
     </div>
   );
 }
