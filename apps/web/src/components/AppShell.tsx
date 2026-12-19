@@ -139,34 +139,48 @@ export function AppShell({
           key={item.href}
           href={item.href}
           onClick={onNavigate}
-          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+          className={`group flex items-center gap-3 rounded-full border px-3.5 py-2.5 text-[13px] font-medium backdrop-blur-xl transition-all duration-200 ${
             active
-              ? "bg-[var(--ubo-primary-container)] text-[var(--ubo-primary)]"
-              : "text-[var(--ubo-on-surface-variant)] hover:bg-[var(--ubo-surface-container-low)] hover:text-[var(--ubo-on-surface)]"
+              ? "border-white/25 bg-[var(--ubo-sidebar-active-bg)] text-[var(--ubo-sidebar-active-fg)] shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]"
+              : "border-white/[0.09] bg-white/[0.05] text-[var(--ubo-sidebar-muted)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-white/[0.20] hover:bg-[var(--ubo-sidebar-glass)] hover:text-[var(--ubo-sidebar-fg)]"
           }`}
         >
-          <Icon className="h-4 w-4 shrink-0" />
-          <span>{item.label}</span>
+          <Icon className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-105" />
+          <span className="truncate">{item.label}</span>
+          {active && (
+            <span
+              aria-hidden="true"
+              className="ml-auto h-2 w-2 rounded-full bg-[var(--ubo-accent-lime)] shadow-[0_0_12px_rgba(212,242,83,0.95)] ring-2 ring-black/15"
+            />
+          )}
         </Link>
       );
     });
 
   return (
-    <div className="flex min-h-screen bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] md:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-[var(--ubo-outline)] px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ubo-primary)] text-[var(--ubo-on-primary)]">
+    <div className="relative flex min-h-screen overflow-x-clip bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
+      {/* Luminous blurry ambient lighting in dark mode so glassy tabs & cards visibly refract light */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden dark:block">
+        <div className="absolute -left-16 top-[12%] h-[320px] w-[320px] rounded-full bg-[#A5A1FF]/[0.24] blur-[95px]" />
+        <div className="absolute left-6 bottom-[10%] h-[260px] w-[260px] rounded-full bg-[#D4F253]/[0.16] blur-[105px]" />
+        <div className="absolute right-[8%] top-[6%] h-[360px] w-[360px] rounded-full bg-[#D4F253]/[0.14] blur-[120px]" />
+        <div className="absolute right-[26%] bottom-[4%] h-[380px] w-[380px] rounded-full bg-[#7C74E6]/[0.18] blur-[125px]" />
+      </div>
+
+      <aside className="relative z-10 hidden w-64 shrink-0 flex-col border-r border-[var(--ubo-sidebar-border)] bg-[var(--ubo-sidebar-bg)] text-[var(--ubo-sidebar-fg)] backdrop-blur-2xl md:flex">
+        <div className="flex h-16 items-center gap-3 border-b border-[var(--ubo-sidebar-border)] px-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--ubo-accent-lime)] text-[#181A1C] shadow-sm">
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div>
-            <div className="text-sm font-semibold tracking-tight">UBO Registry</div>
-            <div className="text-[11px] text-[var(--ubo-on-surface-variant)]">
+            <div className="text-sm font-bold tracking-tight text-white">UBO Registry</div>
+            <div className="text-[11px] text-[var(--ubo-sidebar-muted)]">
               Continuous Verification
             </div>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3" aria-label="Primary Navigation">
+        <nav className="flex-1 space-y-1.5 p-3.5" aria-label="Primary Navigation">
           {renderNavLinks()}
         </nav>
       </aside>
@@ -176,23 +190,23 @@ export function AppShell({
           <div
             aria-hidden="true"
             onClick={() => setMobileNavOpen(false)}
-            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
           />
           <aside
             id="mobile-nav-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
-            className="relative z-10 flex w-64 max-w-[80vw] flex-col border-r border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] shadow-xl"
+            className="relative z-10 flex w-64 max-w-[80vw] flex-col border-r border-[var(--ubo-sidebar-border)] bg-[var(--ubo-sidebar-bg)] text-[var(--ubo-sidebar-fg)] shadow-2xl"
           >
-            <div className="flex h-16 items-center justify-between gap-2 border-b border-[var(--ubo-outline)] px-4">
+            <div className="flex h-16 items-center justify-between gap-2 border-b border-[var(--ubo-sidebar-border)] px-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ubo-primary)] text-[var(--ubo-on-primary)]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--ubo-accent-lime)] text-[#181A1C]">
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-sm font-semibold tracking-tight">UBO Registry</div>
-                  <div className="text-[11px] text-[var(--ubo-on-surface-variant)]">
+                  <div className="text-sm font-bold tracking-tight text-white">UBO Registry</div>
+                  <div className="text-[11px] text-[var(--ubo-sidebar-muted)]">
                     Continuous Verification
                   </div>
                 </div>
@@ -201,7 +215,7 @@ export function AppShell({
                 type="button"
                 aria-label="Close navigation menu"
                 onClick={() => setMobileNavOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] text-[var(--ubo-on-surface-variant)] transition-colors hover:text-[var(--ubo-on-surface)]"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--ubo-sidebar-muted)] transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -213,8 +227,8 @@ export function AppShell({
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between gap-3 border-b border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] px-4 sm:gap-4 sm:px-6">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--ubo-outline)] bg-[var(--ubo-glass-bg)] px-4 backdrop-blur-xl sm:gap-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -222,12 +236,12 @@ export function AppShell({
               aria-expanded={mobileNavOpen}
               aria-controls="mobile-nav-drawer"
               onClick={() => setMobileNavOpen(true)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] text-[var(--ubo-on-surface-variant)] transition-colors hover:text-[var(--ubo-on-surface)] md:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] text-[var(--ubo-on-surface-variant)] shadow-xs transition-colors hover:text-[var(--ubo-on-surface)] md:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold tracking-tight">
+              <h1 className="truncate text-lg font-bold tracking-tight">
                 {title}
               </h1>
               {subtitle && (
@@ -246,7 +260,7 @@ export function AppShell({
                 onClick={() =>
                   setTheme(resolvedTheme === "dark" ? "light" : "dark")
                 }
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] text-[var(--ubo-on-surface-variant)] transition-colors hover:text-[var(--ubo-on-surface)]"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] text-[var(--ubo-on-surface-variant)] shadow-xs transition-colors hover:text-[var(--ubo-on-surface)]"
               >
                 {resolvedTheme === "dark" ? (
                   <Sun className="h-4 w-4" />
@@ -262,9 +276,9 @@ export function AppShell({
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
                 onClick={() => setAccountOpen((prev) => !prev)}
-                className="flex h-9 items-center gap-2 rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] px-2.5 text-xs font-medium text-[var(--ubo-on-surface)] transition-colors hover:bg-[var(--ubo-surface-container-low)]"
+                className="flex h-9 items-center gap-2 rounded-full border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] px-2.5 text-xs font-medium text-[var(--ubo-on-surface)] shadow-xs transition-colors hover:bg-[var(--ubo-surface-container-low)]"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--ubo-primary-container)] text-[11px] font-semibold text-[var(--ubo-primary)]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--ubo-accent-lavender)]/35 text-[11px] font-bold text-[var(--ubo-on-surface)]">
                   {(profile?.full_name ?? session.email ?? "U")
                     .slice(0, 2)
                     .toUpperCase()}

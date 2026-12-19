@@ -1,33 +1,69 @@
 @import "tailwindcss";
 
 :root {
-  --ubo-primary: #0F766E;
+  /* Light Theme — Neo-Bento Cool Mist & Electric Lime/Lavender (from reference) */
+  --ubo-primary: #181A1C;
   --ubo-on-primary: #FFFFFF;
-  --ubo-primary-container: #CCFBF1;
-  --ubo-surface: #F8FAFC;
-  --ubo-on-surface: #0F172A;
+  --ubo-primary-container: #D4F253;
+  --ubo-surface: #E8EAED;
+  --ubo-on-surface: #181A1C;
   --ubo-surface-container: #FFFFFF;
-  --ubo-surface-container-low: #F1F5F9;
-  --ubo-on-surface-variant: #475569;
-  --ubo-outline: #E2E8F0;
-  --ubo-trust: #4F46E5;
+  --ubo-surface-container-low: #F3F4F6;
+  --ubo-on-surface-variant: #646973;
+  --ubo-outline: #DCE0E5;
+  --ubo-trust: #7C74E6;
+  --ubo-accent-lime: #D4F253;
+  --ubo-accent-lavender: #B8B5F6;
+
+  /* Sidebar Rail — Deep Charcoal Obsidian */
+  --ubo-sidebar-bg: #181A1C;
+  --ubo-sidebar-fg: #E5E7EB;
+  --ubo-sidebar-muted: #9CA3AF;
+  --ubo-sidebar-border: rgba(255, 255, 255, 0.08);
+  --ubo-sidebar-glass: rgba(255, 255, 255, 0.09);
+  --ubo-sidebar-active-bg: #FFFFFF;
+  --ubo-sidebar-active-fg: #181A1C;
+
+  /* Glass & Elevation */
+  --ubo-glass-bg: rgba(255, 255, 255, 0.78);
+  --ubo-card-shadow: 0 2px 10px rgba(24, 26, 28, 0.04), 0 1px 2px rgba(24, 26, 28, 0.03);
+
+  /* Semantic Risk */
   --ubo-risk-low: #10B981;
-  --ubo-risk-medium: #F59E0B;
+  --ubo-risk-medium: #D97706;
   --ubo-risk-high: #EA580C;
   --ubo-risk-critical: #DC2626;
 }
 
 .dark {
-  --ubo-primary: #14B8A6;
-  --ubo-on-primary: #0B0F19;
-  --ubo-primary-container: #134E4A;
-  --ubo-surface: #0B0F19;
-  --ubo-on-surface: #F8FAFC;
-  --ubo-surface-container: #111827;
-  --ubo-surface-container-low: #161F33;
-  --ubo-on-surface-variant: #94A3B8;
-  --ubo-outline: #1E293B;
-  --ubo-trust: #818CF8;
+  /* Dark Theme — Pitch-Black OLED Glassmorphism with Luminous Ambient Lighting */
+  --ubo-primary: #D4F253;
+  --ubo-on-primary: #0B0C0E;
+  --ubo-primary-container: rgba(212, 242, 83, 0.16);
+  --ubo-surface: #000000;
+  --ubo-on-surface: #F5F6F8;
+  --ubo-surface-container: rgba(14, 15, 20, 0.50);
+  --ubo-surface-container-low: rgba(255, 255, 255, 0.06);
+  --ubo-on-surface-variant: #9CA3AF;
+  --ubo-outline: rgba(255, 255, 255, 0.14);
+  --ubo-trust: #A5A1FF;
+  --ubo-accent-lime: #D4F253;
+  --ubo-accent-lavender: #A5A1FF;
+
+  /* Sidebar Rail — Pitch-Black Translucent Frosted Glass */
+  --ubo-sidebar-bg: rgba(4, 4, 7, 0.44);
+  --ubo-sidebar-fg: #F3F4F6;
+  --ubo-sidebar-muted: #A1A7B3;
+  --ubo-sidebar-border: rgba(255, 255, 255, 0.12);
+  --ubo-sidebar-glass: rgba(255, 255, 255, 0.12);
+  --ubo-sidebar-active-bg: rgba(255, 255, 255, 0.16);
+  --ubo-sidebar-active-fg: #FFFFFF;
+
+  /* Glass & Elevation */
+  --ubo-glass-bg: rgba(4, 4, 7, 0.46);
+  --ubo-card-shadow: 0 12px 36px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+  /* Semantic Risk */
   --ubo-risk-low: #34D399;
   --ubo-risk-medium: #FBBF24;
   --ubo-risk-high: #FB923C;
@@ -37,7 +73,33 @@
 body {
   background-color: var(--ubo-surface);
   color: var(--ubo-on-surface);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.02em;
+}
+
+/* Smooth Neo-Bento radius & card elevation polish across existing pages */
+.rounded-xl {
+  border-radius: 1.25rem;
+}
+
+.rounded-lg {
+  border-radius: 0.875rem;
+}
+
+section.rounded-xl,
+div.rounded-xl.border {
+  box-shadow: var(--ubo-card-shadow);
+}
+
+.dark section.rounded-xl,
+.dark div.rounded-xl.border {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .font-mono-tabular {
