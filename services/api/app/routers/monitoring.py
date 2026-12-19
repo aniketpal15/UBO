@@ -130,7 +130,9 @@ async def list_subscriptions(auth: AuthContext = Depends(require_permission("ent
     async with tenant_session(auth.tenant_id) as session:
         subs = (
             await session.execute(
-                select(MonitoringSubscription).order_by(MonitoringSubscription.created_at.desc())
+                select(MonitoringSubscription)
+                .where(MonitoringSubscription.is_active.is_(True))
+                .order_by(MonitoringSubscription.id.desc())
             )
         ).scalars().all()
         return [
@@ -144,3 +146,32 @@ async def list_subscriptions(auth: AuthContext = Depends(require_permission("ent
             }
             for s in subs
         ]
+
+
+@router.delete("/subscriptions/{subscription_id}")
+async def revoke_subscription(
+    subscription_id: UUID,
+    auth: AuthContext = Depends(require_permission("entities:verify")),
+):
+    if auth.tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+    async with tenant_session(auth.tenant_id) as session:
+        sub = (
+            await session.execute(
+                select(MonitoringSubscription).where(MonitoringSubscription.id == subscription_id)
+            )
+        ).scalar_one_or_none()
+        if not sub:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UBO-2001: Subscription not found")
+        sub.is_active = False
+        await session.flush()
+        await append_audit_log(
+            session,
+            tenant_id=auth.tenant_id,
+            actor_id=auth.user_id,
+            action="MONITORING_SUBSCRIPTION_REVOKED",
+            target_type="MONITORING_SUBSCRIPTION",
+            target_id=sub.id,
+            payload={"entity_id": str(sub.entity_id), "webhook_url": sub.webhook_url},
+        )
+        return {"id": str(sub.id), "is_active": sub.is_active}

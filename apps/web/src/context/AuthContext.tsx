@@ -16,6 +16,12 @@ interface AuthContextValue {
   logout: () => void;
 }
 
+const ROLE_HOME_ROUTES: Record<string, string> = {
+  SUPER_ADMIN: "/super-admin",
+  PLATFORM_SUPER_ADMIN: "/super-admin",
+  TENANT_ADMIN: "/admin",
+};
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -33,7 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (email: string, password: string, totpCode = "000000") => {
       const next = await uboApi.login(email, password, totpCode);
       setSession(next);
-      router.push("/");
+      router.push(ROLE_HOME_ROUTES[next.role] ?? "/");
     },
     [router]
   );

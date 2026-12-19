@@ -18,6 +18,7 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
     "TENANT_ADMIN": {
         "team:manage", "rules:manage", "apikeys:manage", "webhooks:manage",
         "entities:read", "entities:verify", "cases:read", "audit:read", "audit:export",
+        "dossier:export",
     },
     "MLRO": {
         "entities:read", "entities:verify", "cases:read", "cases:approve",

@@ -1,7 +1,8 @@
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ROOT_DIR = Path(__file__).resolve().parents[4]
+_parents = Path(__file__).resolve().parents
+ROOT_DIR = _parents[4] if len(_parents) > 4 else _parents[2]
 
 
 class Settings(BaseSettings):

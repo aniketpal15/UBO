@@ -15,6 +15,11 @@ export interface AuthMe {
   email: string;
   role: string;
   tenant_id: string | null;
+  tenant_name?: string | null;
+  full_name?: string;
+  mfa_enabled?: boolean;
+  is_active?: boolean;
+  last_login_at?: string | null;
 }
 
 export interface EntityItem {
@@ -347,6 +352,18 @@ export const uboApi = {
 
   me: () => apiFetch<AuthMe>("/v1/auth/me"),
 
+  updateProfile: (full_name: string) =>
+    apiFetch<AuthMe>("/v1/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify({ full_name }),
+    }),
+
+  changePassword: (current_password: string, new_password: string) =>
+    apiFetch<{ status: string }>("/v1/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ current_password, new_password }),
+    }),
+
   listEntities: (limit = 100) =>
     apiFetch<EntityItem[]>(`/v1/entities?limit=${limit}`),
 
@@ -459,6 +476,12 @@ export const uboApi = {
 
   listSubscriptions: () =>
     apiFetch<MonitoringSubscriptionItem[]>("/v1/monitoring/subscriptions"),
+
+  revokeSubscription: (subscriptionId: string) =>
+    apiFetch<{ id: string; is_active: boolean }>(
+      `/v1/monitoring/subscriptions/${subscriptionId}`,
+      { method: "DELETE" }
+    ),
 
   subscribeMonitoring: (payload: {
     entity_id: string;

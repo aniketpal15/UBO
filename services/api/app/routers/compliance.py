@@ -274,7 +274,7 @@ async def list_cases(
     async with tenant_session(auth.tenant_id) as session:
         rows = (
             await session.execute(
-                select(VerificationCase).order_by(VerificationCase.created_at.desc()).limit(min(limit, 200))
+                select(VerificationCase).order_by(VerificationCase.sla_due_at.desc(), VerificationCase.id.desc()).limit(min(limit, 200))
             )
         ).scalars().all()
         return [
@@ -287,7 +287,7 @@ async def list_cases(
                 "checker_user_id": str(c.checker_user_id) if c.checker_user_id else None,
                 "decision_rationale": c.decision_rationale,
                 "sla_due_at": c.sla_due_at.isoformat() if c.sla_due_at else None,
-                "created_at": c.created_at.isoformat(),
+                "created_at": c.sla_due_at.isoformat() if c.sla_due_at else None,
             }
             for c in rows
         ]

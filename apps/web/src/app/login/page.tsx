@@ -6,20 +6,12 @@ import { Lock, Moon, ShieldCheck, Sun } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
 
-const DEV_PERSONAS = [
-  { label: "Tenant Admin", email: "admin@alpha.local", role: "TENANT_ADMIN" },
-  { label: "MLRO", email: "mlro@alpha.local", role: "MLRO" },
-  { label: "Analyst", email: "analyst@alpha.local", role: "COMPLIANCE_ANALYST" },
-  { label: "Auditor", email: "auditor@alpha.local", role: "AUDITOR" },
-  { label: "Super Admin", email: "superadmin@ubo.local", role: "PLATFORM_SUPER_ADMIN" },
-];
-
 export default function LoginPage() {
   const { login } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
-  const [email, setEmail] = useState("admin@alpha.local");
-  const [password, setPassword] = useState("UboDevPass!2026");
-  const [totpCode, setTotpCode] = useState("000000");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -75,11 +67,12 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1.5 w-full rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--ubo-primary)]"
-              placeholder="analyst@alpha.local"
+              placeholder="name@company.com"
             />
           </div>
 
@@ -93,9 +86,11 @@ export default function LoginPage() {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
               className="mt-1.5 w-full rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--ubo-primary)]"
             />
           </div>
@@ -110,8 +105,10 @@ export default function LoginPage() {
             <input
               id="totp"
               type="text"
+              inputMode="numeric"
               value={totpCode}
               onChange={(e) => setTotpCode(e.target.value)}
+              placeholder="6-digit code"
               className="font-mono-tabular mt-1.5 w-full rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--ubo-primary)]"
             />
           </div>
@@ -134,27 +131,6 @@ export default function LoginPage() {
             {submitting ? "Signing in…" : "Sign in to workspace"}
           </button>
         </form>
-
-        <div className="mt-6 border-t border-[var(--ubo-outline)] pt-4">
-          <div className="text-xs font-medium text-[var(--ubo-on-surface-variant)]">
-            Seeded development personas
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {DEV_PERSONAS.map((p) => (
-              <button
-                key={p.email}
-                type="button"
-                onClick={() => {
-                  setEmail(p.email);
-                  setPassword("UboDevPass!2026");
-                }}
-                className="rounded-md border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] px-2.5 py-1 text-xs font-medium text-[var(--ubo-on-surface)] hover:border-[var(--ubo-primary)]"
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

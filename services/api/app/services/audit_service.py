@@ -2,7 +2,7 @@ import hashlib
 import json
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import AuditLog
@@ -36,6 +36,11 @@ async def append_audit_log(
     payload: dict,
 ) -> AuditLog:
     """Append a tamper-evident SHA-256 hash-chained entry to audit_logs."""
+    # Serialize concurrent appends per tenant so prev_hash never forks under parallel requests.
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:tid))"),
+        {"tid": str(tenant_id)},
+    )
     res = await session.execute(
         select(AuditLog)
         .where(AuditLog.tenant_id == tenant_id)

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, BellRing, Plus } from "lucide-react";
+import { Activity, BellRing, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -69,6 +69,16 @@ export default function MonitoringPage() {
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Delta trigger failed");
+    }
+  }
+
+  async function handleRevoke(subscriptionId: string) {
+    setError(null);
+    try {
+      await uboApi.revokeSubscription(subscriptionId);
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Revoke subscription failed");
     }
   }
 
@@ -191,14 +201,24 @@ export default function MonitoringPage() {
                     Sensitivity: {s.sensitivity} · Last HTTP: {s.last_delivery_status ?? "—"}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleTrigger(s.entity_id)}
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--ubo-outline)] px-2.5 py-1 font-medium hover:border-[var(--ubo-primary)]"
-                >
-                  <BellRing className="h-3.5 w-3.5" />
-                  Trigger Delta
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleTrigger(s.entity_id)}
+                    className="inline-flex items-center gap-1 rounded-md border border-[var(--ubo-outline)] px-2.5 py-1 font-medium hover:border-[var(--ubo-primary)]"
+                  >
+                    <BellRing className="h-3.5 w-3.5" />
+                    Trigger Delta
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRevoke(s.id)}
+                    className="inline-flex items-center gap-1 rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 font-medium text-red-700 hover:bg-red-500/20 dark:text-red-300"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Revoke
+                  </button>
+                </div>
               </div>
             ))}
             {subs.length === 0 && (
