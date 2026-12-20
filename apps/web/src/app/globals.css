@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 :root {
   /* Light Theme — Neo-Bento Cool Mist & Electric Lime/Lavender (from reference) */
   --ubo-primary: #0F1114;

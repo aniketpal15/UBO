@@ -204,6 +204,43 @@ export interface TeamMemberItem {
   role: string;
   mfa_enabled: boolean;
   is_active: boolean;
+  created_at: string | null;
+  created_by: TeamMemberActor | null;
+  deactivated_at: string | null;
+  deactivated_by: TeamMemberActor | null;
+  tenant_id?: string;
+  tenant_name?: string;
+  tenant_slug?: string;
+}
+
+export interface TeamMemberActor {
+  id: string;
+  full_name: string;
+  email: string;
+}
+
+export interface TeamMemberSessionItem {
+  id: string;
+  login_at: string;
+  logout_at: string | null;
+  ended_reason: string | null;
+}
+
+export interface TeamMemberEventItem {
+  id: string;
+  type:
+    | "ACCOUNT_CREATED"
+    | "LOGGED_IN"
+    | "LOGGED_OUT"
+    | "ACCOUNT_DEACTIVATED"
+    | "ACCOUNT_REACTIVATED";
+  occurred_at: string;
+  actor: TeamMemberActor | null;
+}
+
+export interface TeamMemberDetail extends TeamMemberItem {
+  sessions: TeamMemberSessionItem[];
+  events: TeamMemberEventItem[];
 }
 
 export interface CompliancePolicyItem {
@@ -327,6 +364,9 @@ export async function apiFetch<T>(
       return apiFetch<T>(path, options, false);
     }
     setStoredSession(null);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("ubo-auth-invalidated"));
+    }
   }
 
   if (!res.ok) {
@@ -349,6 +389,9 @@ export const uboApi = {
     setStoredSession(full);
     return full;
   },
+
+  logout: () =>
+    apiFetch<{ status: string }>("/v1/auth/logout", { method: "POST" }),
 
   me: () => apiFetch<AuthMe>("/v1/auth/me"),
 
@@ -507,6 +550,19 @@ export const uboApi = {
 
   listTeam: () => apiFetch<TeamMemberItem[]>("/v1/admin/team"),
 
+  getTeamMember: (memberId: string) =>
+    apiFetch<TeamMemberDetail>(`/v1/admin/team/${memberId}`),
+
+  deactivateTeamMember: (memberId: string) =>
+    apiFetch<TeamMemberDetail>(`/v1/admin/team/${memberId}/deactivate`, {
+      method: "POST",
+    }),
+
+  reactivateTeamMember: (memberId: string) =>
+    apiFetch<TeamMemberDetail>(`/v1/admin/team/${memberId}/reactivate`, {
+      method: "POST",
+    }),
+
   inviteTeamMember: (payload: {
     email: string;
     full_name: string;
@@ -514,6 +570,34 @@ export const uboApi = {
     password: string;
   }) =>
     apiFetch<TeamMemberItem>("/v1/admin/team", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listAllTeamMembers: () =>
+    apiFetch<TeamMemberItem[]>("/v1/super-admin/team"),
+
+  getAnyTeamMember: (memberId: string) =>
+    apiFetch<TeamMemberDetail>(`/v1/super-admin/team/${memberId}`),
+
+  deactivateAnyTeamMember: (memberId: string) =>
+    apiFetch<TeamMemberDetail>(`/v1/super-admin/team/${memberId}/deactivate`, {
+      method: "POST",
+    }),
+
+  reactivateAnyTeamMember: (memberId: string) =>
+    apiFetch<TeamMemberDetail>(`/v1/super-admin/team/${memberId}/reactivate`, {
+      method: "POST",
+    }),
+
+  createAnyTeamMember: (payload: {
+    tenant_id: string;
+    email: string;
+    full_name: string;
+    role: string;
+    password: string;
+  }) =>
+    apiFetch<TeamMemberItem>("/v1/super-admin/team", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

@@ -4,10 +4,13 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select, text
 
 from app.auth.security import decode_token
+from app.db.models import User, UserSession
+from app.db.session import AsyncSessionLocal
 
-bearer_scheme = HTTPBearer(auto_error=True)
+bearer_scheme = HTTPBearer(auto_error=False)
 
 # 20-permission RBAC matrix (per PRD Section 29.1)
 ROLE_PERMISSIONS: dict[str, set[str]] = {
@@ -47,11 +50,53 @@ class AuthContext:
     tenant_id: UUID | None
     role: str
     email: str
+    session_id: UUID
 
 
-def get_current_auth(
-    creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+async def ensure_active_user_session(user_id: UUID, session_id: UUID | None) -> User:
+    if session_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UBO-1001", "message": "A valid user session is required"},
+        )
+
+    async with AsyncSessionLocal() as session:
+        async with session.begin():
+            await session.execute(text("SELECT set_config('app.is_super_admin', 'true', true)"))
+            user = (
+                await session.execute(select(User).where(User.id == user_id))
+            ).scalar_one_or_none()
+            if not user or not user.is_active:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail={"code": "UBO-1001", "message": "Account is inactive"},
+                )
+            active_session = (
+                await session.execute(
+                    select(UserSession).where(
+                        UserSession.id == session_id,
+                        UserSession.user_id == user_id,
+                        UserSession.logout_at.is_(None),
+                    )
+                )
+            ).scalar_one_or_none()
+            if active_session is None or active_session.tenant_id != user.tenant_id:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail={"code": "UBO-1001", "message": "Session is no longer active"},
+                )
+            return user
+
+
+async def get_current_auth(
+    creds: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> AuthContext:
+    if creds is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UBO-1001", "message": "Authentication required"},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     try:
         payload = decode_token(creds.credentials)
     except ValueError:
@@ -64,12 +109,27 @@ def get_current_auth(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "UBO-1001", "message": "Access token required"},
         )
-    tid = payload.get("tenant_id")
+    try:
+        user_id = UUID(payload["sub"])
+        tenant_id = UUID(payload["tenant_id"]) if payload.get("tenant_id") else None
+        session_id = UUID(payload["sid"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UBO-1001", "message": "Invalid access token claims"},
+        )
+    user = await ensure_active_user_session(user_id, session_id)
+    if tenant_id != user.tenant_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UBO-1001", "message": "Invalid access token claims"},
+        )
     return AuthContext(
-        user_id=UUID(payload["sub"]),
-        tenant_id=UUID(tid) if tid else None,
-        role=payload["role"],
-        email=payload["email"],
+        user_id=user_id,
+        tenant_id=user.tenant_id,
+        role=user.role,
+        email=user.email,
+        session_id=session_id,
     )
 
 

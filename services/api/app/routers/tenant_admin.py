@@ -1,14 +1,18 @@
 import secrets
+from datetime import datetime, timezone
 from typing import Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import func, select, text, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.auth.rbac import AuthContext, require_permission
 from app.auth.security import hash_password
-from app.db.models import CompliancePolicy, User
+from app.auth.validation import EMAIL_PATTERN, validate_bcrypt_password
+from app.db.models import AuditLog, CompliancePolicy, User, UserSession
 from app.db.session import tenant_session
 from app.services.audit_service import append_audit_log
 
@@ -16,10 +20,15 @@ router = APIRouter(prefix="/v1/admin", tags=["tenant-admin"])
 
 
 class TeamInviteRequest(BaseModel):
-    email: str = Field(min_length=5, max_length=160)
+    email: str = Field(min_length=5, max_length=160, pattern=EMAIL_PATTERN)
     full_name: str = Field(min_length=2, max_length=120)
     role: Literal["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR", "VIEWER"]
     password: str = Field(min_length=10, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        return validate_bcrypt_password(value)
 
 
 class PolicyCreateRequest(BaseModel):
@@ -35,26 +44,138 @@ class ApiKeyCreateRequest(BaseModel):
     label: str = Field(min_length=2, max_length=80)
 
 
+def _team_member_payload(
+    member: User,
+    created_by: User | None,
+    deactivated_by: User | None,
+) -> dict:
+    def actor_payload(actor: User | None) -> dict | None:
+        if actor is None:
+            return None
+        return {
+            "id": str(actor.id),
+            "full_name": actor.full_name,
+            "email": actor.email,
+        }
+
+    return {
+        "id": str(member.id),
+        "email": member.email,
+        "full_name": member.full_name,
+        "role": member.role,
+        "mfa_enabled": member.mfa_enabled,
+        "is_active": member.is_active,
+        "created_at": member.created_at.isoformat() if member.created_at else None,
+        "created_by": actor_payload(created_by),
+        "deactivated_at": member.deactivated_at.isoformat() if member.deactivated_at else None,
+        "deactivated_by": actor_payload(deactivated_by),
+    }
+
+
+async def _team_member_detail_payload(
+    session: AsyncSession,
+    member: User,
+    created_by: User | None,
+    deactivated_by: User | None,
+    tenant_id: UUID,
+) -> dict:
+    sessions = (
+        await session.execute(
+            select(UserSession)
+            .where(UserSession.user_id == member.id, UserSession.tenant_id == tenant_id)
+            .order_by(UserSession.login_at.desc())
+        )
+    ).scalars().all()
+    actor = aliased(User)
+    audit_rows = (
+        await session.execute(
+            select(AuditLog, actor)
+            .outerjoin(actor, AuditLog.actor_id == actor.id)
+            .where(
+                AuditLog.tenant_id == tenant_id,
+                AuditLog.target_type == "USER",
+                AuditLog.target_id == member.id,
+                AuditLog.action.in_(
+                    ("TEAM_MEMBER_ADDED", "TEAM_MEMBER_DEACTIVATED", "TEAM_MEMBER_REACTIVATED")
+                ),
+            )
+        )
+    ).all()
+
+    action_types = {
+        "TEAM_MEMBER_ADDED": "ACCOUNT_CREATED",
+        "TEAM_MEMBER_DEACTIVATED": "ACCOUNT_DEACTIVATED",
+        "TEAM_MEMBER_REACTIVATED": "ACCOUNT_REACTIVATED",
+    }
+    events = [
+        {
+            "id": f"audit-{entry.id}",
+            "type": action_types[entry.action],
+            "occurred_at": entry.created_at.isoformat(),
+            "actor": {
+                "id": str(event_actor.id),
+                "full_name": event_actor.full_name,
+                "email": event_actor.email,
+            }
+            if event_actor
+            else None,
+        }
+        for entry, event_actor in audit_rows
+    ]
+    for user_session in sessions:
+        events.append(
+            {
+                "id": f"session-{user_session.id}-login",
+                "type": "LOGGED_IN",
+                "occurred_at": user_session.login_at.isoformat(),
+                "actor": None,
+            }
+        )
+        if user_session.logout_at and user_session.ended_reason != "DEACTIVATED":
+            events.append(
+                {
+                    "id": f"session-{user_session.id}-logout",
+                    "type": "LOGGED_OUT",
+                    "occurred_at": user_session.logout_at.isoformat(),
+                    "actor": None,
+                }
+            )
+    events.sort(key=lambda event: event["occurred_at"], reverse=True)
+
+    return {
+        **_team_member_payload(member, created_by, deactivated_by),
+        "sessions": [
+            {
+                "id": str(user_session.id),
+                "login_at": user_session.login_at.isoformat(),
+                "logout_at": user_session.logout_at.isoformat() if user_session.logout_at else None,
+                "ended_reason": user_session.ended_reason,
+            }
+            for user_session in sessions
+        ],
+        "events": events,
+    }
+
+
 @router.get("/team")
 async def list_team(auth: AuthContext = Depends(require_permission("team:manage"))):
     if auth.tenant_id is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
     async with tenant_session(auth.tenant_id) as session:
-        users = (
+        creator = aliased(User)
+        deactivator = aliased(User)
+        rows = (
             await session.execute(
-                select(User).where(User.role != "API_KEY").order_by(User.email.asc())
+                select(User, creator, deactivator)
+                .outerjoin(creator, User.created_by == creator.id)
+                .outerjoin(deactivator, User.deactivated_by == deactivator.id)
+                .where(User.role != "API_KEY")
+                .order_by(User.email.asc())
             )
-        ).scalars().all()
+        ).all()
         return [
-            {
-                "id": str(u.id),
-                "email": u.email,
-                "full_name": u.full_name,
-                "role": u.role,
-                "mfa_enabled": u.mfa_enabled,
-                "is_active": u.is_active,
-            }
-            for u in users
+            _team_member_payload(member, created_by, deactivated_by)
+            for member, created_by, deactivated_by in rows
         ]
 
 
@@ -65,6 +186,11 @@ async def invite_team_member(
 ):
     if auth.tenant_id is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+    if payload.role == "TENANT_ADMIN":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a Super Admin can create a Tenant Admin",
+        )
     async with tenant_session(auth.tenant_id) as session:
         u = User(
             id=uuid4(),
@@ -75,6 +201,7 @@ async def invite_team_member(
             role=payload.role,
             mfa_enabled=True,
             is_active=True,
+            created_by=auth.user_id,
         )
         session.add(u)
         await session.flush()
@@ -87,7 +214,154 @@ async def invite_team_member(
             target_id=u.id,
             payload={"email": u.email, "role": u.role},
         )
-        return {"id": str(u.id), "email": u.email, "full_name": u.full_name, "role": u.role}
+        creator = await session.get(User, auth.user_id)
+        return _team_member_payload(u, creator, None)
+
+
+@router.get("/team/{member_id}")
+async def get_team_member(
+    member_id: UUID,
+    auth: AuthContext = Depends(require_permission("team:manage")),
+):
+    if auth.tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+    async with tenant_session(auth.tenant_id) as session:
+        creator = aliased(User)
+        deactivator = aliased(User)
+        row = (
+            await session.execute(
+                select(User, creator, deactivator)
+                .outerjoin(creator, User.created_by == creator.id)
+                .outerjoin(deactivator, User.deactivated_by == deactivator.id)
+                .where(
+                    User.id == member_id,
+                    User.tenant_id == auth.tenant_id,
+                    User.role != "API_KEY",
+                )
+            )
+        ).one_or_none()
+        if row is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Team member not found")
+        member, created_by, deactivated_by = row
+        return await _team_member_detail_payload(
+            session, member, created_by, deactivated_by, auth.tenant_id
+        )
+
+
+@router.post("/team/{member_id}/deactivate")
+async def deactivate_team_member(
+    member_id: UUID,
+    auth: AuthContext = Depends(require_permission("team:manage")),
+):
+    if auth.tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+    if member_id == auth.user_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot deactivate your own account")
+
+    async with tenant_session(auth.tenant_id) as session:
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:tenant_id))"),
+            {"tenant_id": str(auth.tenant_id)},
+        )
+        member = (
+            await session.execute(
+                select(User)
+                .where(
+                    User.id == member_id,
+                    User.tenant_id == auth.tenant_id,
+                    User.role != "API_KEY",
+                )
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Team member not found")
+        if member.role == "TENANT_ADMIN":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only a Super Admin can deactivate a Tenant Admin",
+            )
+
+        if member.is_active:
+            now = datetime.now(timezone.utc)
+            member.is_active = False
+            member.deactivated_at = now
+            member.deactivated_by = auth.user_id
+            await session.execute(
+                update(UserSession)
+                .where(
+                    UserSession.user_id == member_id,
+                    UserSession.tenant_id == auth.tenant_id,
+                    UserSession.logout_at.is_(None),
+                )
+                .values(logout_at=now, ended_reason="DEACTIVATED")
+            )
+            await append_audit_log(
+                session,
+                tenant_id=auth.tenant_id,
+                actor_id=auth.user_id,
+                action="TEAM_MEMBER_DEACTIVATED",
+                target_type="USER",
+                target_id=member.id,
+                payload={"email": member.email, "role": member.role},
+            )
+
+        creator = await session.get(User, member.created_by) if member.created_by else None
+        deactivator = await session.get(User, member.deactivated_by) if member.deactivated_by else None
+        return await _team_member_detail_payload(
+            session, member, creator, deactivator, auth.tenant_id
+        )
+
+
+@router.post("/team/{member_id}/reactivate")
+async def reactivate_team_member(
+    member_id: UUID,
+    auth: AuthContext = Depends(require_permission("team:manage")),
+):
+    if auth.tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+
+    async with tenant_session(auth.tenant_id) as session:
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:tenant_id))"),
+            {"tenant_id": str(auth.tenant_id)},
+        )
+        member = (
+            await session.execute(
+                select(User)
+                .where(
+                    User.id == member_id,
+                    User.tenant_id == auth.tenant_id,
+                    User.role != "API_KEY",
+                )
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Team member not found")
+        if member.role == "TENANT_ADMIN":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only a Super Admin can reactivate a Tenant Admin",
+            )
+
+        if not member.is_active:
+            member.is_active = True
+            await append_audit_log(
+                session,
+                tenant_id=auth.tenant_id,
+                actor_id=auth.user_id,
+                action="TEAM_MEMBER_REACTIVATED",
+                target_type="USER",
+                target_id=member.id,
+                payload={"email": member.email, "role": member.role},
+            )
+
+        creator = await session.get(User, member.created_by) if member.created_by else None
+        deactivator = await session.get(User, member.deactivated_by) if member.deactivated_by else None
+        return await _team_member_detail_payload(
+            session, member, creator, deactivator, auth.tenant_id
+        )
 
 
 @router.get("/policies")

@@ -4,15 +4,24 @@ import bcrypt
 import pyotp
 from jose import JWTError, jwt
 
+from app.auth.validation import validate_bcrypt_password
 from app.core.config import settings
 
 
 def hash_password(plain: str) -> str:
-    return bcrypt.hashpw(plain.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    validate_bcrypt_password(plain)
+    return bcrypt.hashpw(
+        plain.encode("utf-8"),
+        bcrypt.gensalt(rounds=12, prefix=b"2b"),
+    ).decode("utf-8")
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    try:
+        validate_bcrypt_password(plain)
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    except ValueError:
+        return False
 
 
 def verify_totp(secret: str | None, code: str) -> bool:

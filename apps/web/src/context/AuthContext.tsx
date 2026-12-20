@@ -13,13 +13,13 @@ interface AuthContextValue {
   session: AuthSession | null;
   isLoading: boolean;
   login: (email: string, password: string, totpCode?: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const ROLE_HOME_ROUTES: Record<string, string> = {
   SUPER_ADMIN: "/super-admin",
   PLATFORM_SUPER_ADMIN: "/super-admin",
-  TENANT_ADMIN: "/admin",
+  TENANT_ADMIN: "/admin/team",
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -35,6 +35,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(false);
   }, []);
 
+  useEffect(() => {
+    function handleAuthInvalidated() {
+      setStoredSession(null);
+      setSession(null);
+      router.replace("/login");
+    }
+
+    window.addEventListener("ubo-auth-invalidated", handleAuthInvalidated);
+    return () => {
+      window.removeEventListener("ubo-auth-invalidated", handleAuthInvalidated);
+    };
+  }, [router]);
+
   const login = useCallback(
     async (email: string, password: string, totpCode = "000000") => {
       const next = await uboApi.login(email, password, totpCode);
@@ -44,10 +57,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [router]
   );
 
-  const logout = useCallback(() => {
-    setStoredSession(null);
-    setSession(null);
-    router.push("/login");
+  const logout = useCallback(async () => {
+    try {
+      await uboApi.logout();
+    } catch (error) {
+      console.error("Could not record the user logout session.", error);
+    } finally {
+      setStoredSession(null);
+      setSession(null);
+      router.push("/login");
+    }
   }, [router]);
 
   return (

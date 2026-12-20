@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { SignOutConfirmModal } from "@/components/SignOutConfirmModal";
+import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import {
   Activity,
   Building2,
@@ -19,9 +20,10 @@ import {
   Menu,
   Moon,
   PlusCircle,
-  Settings2,
   ShieldCheck,
+  Sliders,
   Sun,
+  Users,
   UserCircle2,
   X,
 } from "lucide-react";
@@ -39,7 +41,10 @@ const NAV_ITEMS = [
   { href: "/dossiers", label: "Dossiers & Reports", icon: FileText, roles: TENANT_ROLES },
   { href: "/monitoring", label: "Delta Monitoring", icon: Activity, roles: TENANT_ROLES },
   { href: "/audit", label: "Audit Trail", icon: FileSearch, roles: TENANT_ROLES },
-  { href: "/admin", label: "Admin", icon: Settings2, roles: ["TENANT_ADMIN"] },
+  { href: "/admin/team", label: "Admin: Team Members", icon: Users, roles: ["TENANT_ADMIN"] },
+  { href: "/admin/rules", label: "Admin: Rules & Threshold", icon: Sliders, roles: ["TENANT_ADMIN"] },
+  { href: "/admin/api-keys", label: "Admin: API Keys", icon: KeyRound, roles: ["TENANT_ADMIN"] },
+  { href: "/super-admin/team", label: "Admin: Team Members", icon: Users, roles: ["SUPER_ADMIN", "PLATFORM_SUPER_ADMIN"] },
   { href: "/super-admin", label: "Super Admin", icon: Crown, roles: ["SUPER_ADMIN", "PLATFORM_SUPER_ADMIN"] },
 ];
 
@@ -61,6 +66,7 @@ export function AppShell({
   const [mounted, setMounted] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [profile, setProfile] = useState<AuthMe | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -111,7 +117,28 @@ export function AppShell({
     }
   }, [isLoading, session, router]);
 
-  if (isLoading || !session) {
+  const isTenantAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isSuperAdminRoute = pathname === "/super-admin" || pathname.startsWith("/super-admin/");
+  const isSuperAdmin = session?.role === "SUPER_ADMIN" || session?.role === "PLATFORM_SUPER_ADMIN";
+
+  useEffect(() => {
+    if (!isLoading && session && isTenantAdminRoute && session.role !== "TENANT_ADMIN") {
+      router.replace("/forbidden");
+    }
+  }, [isLoading, session, isTenantAdminRoute, router]);
+
+  useEffect(() => {
+    if (!isLoading && session && isSuperAdminRoute && !isSuperAdmin) {
+      router.replace("/forbidden");
+    }
+  }, [isLoading, session, isSuperAdminRoute, isSuperAdmin, router]);
+
+  if (
+    isLoading ||
+    !session ||
+    (isTenantAdminRoute && session.role !== "TENANT_ADMIN") ||
+    (isSuperAdminRoute && !isSuperAdmin)
+  ) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--ubo-surface)] text-sm text-[var(--ubo-on-surface-variant)]">
         Verifying session…
@@ -168,7 +195,7 @@ export function AppShell({
         <div className="absolute right-[26%] bottom-[4%] h-[380px] w-[380px] rounded-full bg-[#7C74E6]/[0.18] blur-[125px]" />
       </div>
 
-      <aside className="relative z-10 hidden w-64 shrink-0 flex-col border-r border-[var(--ubo-sidebar-border)] bg-[var(--ubo-sidebar-bg)] text-[var(--ubo-sidebar-fg)] backdrop-blur-2xl md:flex">
+      <aside className="sticky top-0 z-10 hidden h-screen w-64 shrink-0 flex-col border-r border-[var(--ubo-sidebar-border)] bg-[var(--ubo-sidebar-bg)] text-[var(--ubo-sidebar-fg)] backdrop-blur-2xl md:flex">
         <div className="flex h-16 items-center gap-3 border-b border-[var(--ubo-sidebar-border)] px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--ubo-accent-lime)] text-[#181A1C] shadow-sm">
             <ShieldCheck className="h-4 w-4" />
@@ -181,7 +208,7 @@ export function AppShell({
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1.5 p-3.5" aria-label="Primary Navigation">
+        <nav className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3.5" aria-label="Primary Navigation">
           {renderNavLinks()}
         </nav>
       </aside>
@@ -337,14 +364,17 @@ export function AppShell({
                       <UserCircle2 className="h-4 w-4 text-[var(--ubo-primary)]" />
                       My Account &amp; Details
                     </Link>
-                    <Link
-                      href="/settings/profile#change-password"
-                      onClick={() => setAccountOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ubo-on-surface)] transition-colors hover:bg-[var(--ubo-surface-container-low)]"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        setChangePasswordOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ubo-on-surface)] transition-colors hover:bg-[var(--ubo-surface-container-low)]"
                     >
                       <KeyRound className="h-4 w-4 text-[var(--ubo-primary)]" />
                       Change Password
-                    </Link>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -365,6 +395,10 @@ export function AppShell({
 
         <main className="flex-1 p-4 sm:p-6">{children}</main>
       </div>
+
+      {changePasswordOpen && (
+        <ChangePasswordModal onClose={() => setChangePasswordOpen(false)} />
+      )}
 
       <SignOutConfirmModal
         open={signOutConfirmOpen}

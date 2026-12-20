@@ -1,19 +1,22 @@
 from datetime import datetime, timedelta, timezone
+from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, text
 
-from app.auth.rbac import AuthContext, get_current_auth
+from app.auth.rbac import AuthContext, ensure_active_user_session, get_current_auth
 from app.auth.security import create_token, decode_token, hash_password, verify_password, verify_totp
+from app.auth.validation import EMAIL_PATTERN, validate_bcrypt_password
 from app.core.config import settings
-from app.db.models import Tenant, User
+from app.db.models import Tenant, User, UserSession
 from app.db.session import AsyncSessionLocal
+from app.services.audit_service import append_audit_log
 
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
 
 
 class LoginRequest(BaseModel):
-    email: str = Field(min_length=3, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    email: str = Field(min_length=3, pattern=EMAIL_PATTERN)
     password: str
     totp_code: str = "000000"
 
@@ -32,6 +35,7 @@ class TokenResponse(BaseModel):
 
 @router.post("/login", response_model=TokenResponse)
 async def login(body: LoginRequest) -> TokenResponse:
+    session_id = uuid4()
     async with AsyncSessionLocal() as session:
         async with session.begin():
             # Allow auth lookup across tenants during login only
@@ -48,12 +52,37 @@ async def login(body: LoginRequest) -> TokenResponse:
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail={"code": "UBO-1004", "message": "Invalid MFA TOTP code"},
                 )
-            user.last_login_at = datetime.now(timezone.utc)
+            now = datetime.now(timezone.utc)
+            user.last_login_at = now
+            if user.tenant_id is not None:
+                await session.execute(
+                    text("SELECT set_config('app.current_tenant_id', :tenant_id, true)"),
+                    {"tenant_id": str(user.tenant_id)},
+                )
+            session.add(
+                UserSession(
+                    id=session_id,
+                    tenant_id=user.tenant_id,
+                    user_id=user.id,
+                    login_at=now,
+                )
+            )
+            if user.tenant_id is not None:
+                await append_audit_log(
+                    session,
+                    tenant_id=user.tenant_id,
+                    actor_id=user.id,
+                    action="USER_LOGIN",
+                    target_type="USER_SESSION",
+                    target_id=session_id,
+                    payload={"user_id": str(user.id)},
+                )
 
     claims = {
         "tenant_id": str(user.tenant_id) if user.tenant_id else None,
         "role": user.role,
         "email": user.email,
+        "sid": str(session_id),
     }
     access = create_token(
         str(user.id),
@@ -87,10 +116,26 @@ async def refresh(body: RefreshRequest) -> TokenResponse:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "UBO-1001", "message": "Refresh token required"},
         )
+    try:
+        user_id = UUID(payload["sub"])
+        session_id = UUID(payload["sid"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UBO-1001", "message": "Invalid refresh token claims"},
+        )
+    user = await ensure_active_user_session(user_id, session_id)
+    token_tenant_id = payload.get("tenant_id")
+    if token_tenant_id != (str(user.tenant_id) if user.tenant_id else None):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "UBO-1001", "message": "Invalid refresh token claims"},
+        )
     claims = {
-        "tenant_id": payload.get("tenant_id"),
-        "role": payload["role"],
-        "email": payload["email"],
+        "tenant_id": str(user.tenant_id) if user.tenant_id else None,
+        "role": user.role,
+        "email": user.email,
+        "sid": str(session_id),
     }
     access = create_token(
         payload["sub"],
@@ -110,6 +155,41 @@ async def refresh(body: RefreshRequest) -> TokenResponse:
     )
 
 
+@router.post("/logout")
+async def logout(auth: AuthContext = Depends(get_current_auth)) -> dict:
+    async with AsyncSessionLocal() as session:
+        async with session.begin():
+            await session.execute(text("SELECT set_config('app.is_super_admin', 'true', true)"))
+            if auth.tenant_id is not None:
+                await session.execute(
+                    text("SELECT set_config('app.current_tenant_id', :tenant_id, true)"),
+                    {"tenant_id": str(auth.tenant_id)},
+                )
+            user_session = (
+                await session.execute(
+                    select(UserSession).where(
+                        UserSession.id == auth.session_id,
+                        UserSession.user_id == auth.user_id,
+                        UserSession.logout_at.is_(None),
+                    ).with_for_update()
+                )
+            ).scalar_one_or_none()
+            if user_session is not None:
+                user_session.logout_at = datetime.now(timezone.utc)
+                user_session.ended_reason = "LOGOUT"
+                if auth.tenant_id is not None:
+                    await append_audit_log(
+                        session,
+                        tenant_id=auth.tenant_id,
+                        actor_id=auth.user_id,
+                        action="USER_LOGOUT",
+                        target_type="USER_SESSION",
+                        target_id=auth.session_id,
+                        payload={"user_id": str(auth.user_id)},
+                    )
+    return {"status": "logged_out"}
+
+
 class ProfileUpdateRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
 
@@ -117,6 +197,11 @@ class ProfileUpdateRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(min_length=1)
     new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def password_fits_bcrypt(cls, value: str) -> str:
+        return validate_bcrypt_password(value)
 
 
 @router.get("/me")
