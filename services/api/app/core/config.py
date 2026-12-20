@@ -1,5 +1,8 @@
+import base64
+import binascii
 from pathlib import Path
-from pydantic import Field, field_validator
+from urllib.parse import unquote, urlsplit
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _parents = Path(__file__).resolve().parents
@@ -13,22 +16,25 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    DATABASE_URL: str = "postgresql+asyncpg://ubo_app:ubo_app_dev_pass@localhost:5432/ubo"
-    DATABASE_ADMIN_URL: str = "postgresql+asyncpg://ubo_admin:ubo_admin_dev_pass@localhost:5432/ubo"
+    DATABASE_URL: str
+    DATABASE_ADMIN_URL: str
+    POSTGRES_ADMIN_PASSWORD: str = Field(pattern=r"^[a-f0-9]{64}$")
+    POSTGRES_APP_PASSWORD: str = Field(pattern=r"^[a-f0-9]{64}$")
+    SEED_DEFAULT_PASSWORD: str = ""
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
-    NEO4J_PASSWORD: str = "ubo_neo4j_dev_pass"
+    NEO4J_PASSWORD: str = Field(min_length=16)
     REDIS_URL: str = "redis://localhost:6379/0"
     KAFKA_BOOTSTRAP_SERVERS: str = "localhost:19092"
     JWT_SECRET_KEY: str = Field(min_length=32)
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
-    PII_ENCRYPTION_KEY_B64: str = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+    PII_ENCRYPTION_KEY_B64: str
 
-    S3_ENDPOINT: str = "http://localhost:9000"
-    S3_ACCESS_KEY: str = "ubo_minio"
-    S3_SECRET_KEY: str = "ubo_minio_dev_pass"
+    S3_ENDPOINT: str = "http://localhost:19000"
+    S3_ACCESS_KEY: str = Field(min_length=8)
+    S3_SECRET_KEY: str = Field(min_length=16)
     S3_BUCKET_EU: str = "ubo-docs-eu"
     S3_BUCKET_US: str = "ubo-docs-us"
     S3_BUCKET_UK: str = "ubo-docs-uk"
@@ -48,6 +54,44 @@ class Settings(BaseSettings):
         ):
             raise ValueError("JWT_SECRET_KEY must be replaced with a private random secret")
         return value
+
+    @field_validator("PII_ENCRYPTION_KEY_B64")
+    @classmethod
+    def require_private_pii_key(cls, value: str) -> str:
+        try:
+            raw = base64.b64decode(value, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise ValueError("PII_ENCRYPTION_KEY_B64 must be valid base64") from exc
+        if len(raw) != 32:
+            raise ValueError("PII_ENCRYPTION_KEY_B64 must decode to exactly 32 bytes")
+        if raw[:16] == raw[16:]:
+            raise ValueError("PII_ENCRYPTION_KEY_B64 must be a private random key")
+        return value
+
+    @field_validator("NEO4J_PASSWORD", "S3_ACCESS_KEY", "S3_SECRET_KEY")
+    @classmethod
+    def reject_unreplaced_credentials(cls, value: str) -> str:
+        if value.startswith("replace_"):
+            raise ValueError("Replace development credentials with private values before starting")
+        return value
+
+    @field_validator("SEED_DEFAULT_PASSWORD")
+    @classmethod
+    def reject_unreplaced_seed_password(cls, value: str) -> str:
+        if value and (value.startswith("replace_") or len(value) < 16):
+            raise ValueError("SEED_DEFAULT_PASSWORD must be a private password of at least 16 characters")
+        return value
+
+    @model_validator(mode="after")
+    def database_urls_use_configured_passwords(self) -> "Settings":
+        urls = (
+            ("DATABASE_ADMIN_URL", self.DATABASE_ADMIN_URL, self.POSTGRES_ADMIN_PASSWORD),
+            ("DATABASE_URL", self.DATABASE_URL, self.POSTGRES_APP_PASSWORD),
+        )
+        for name, url, expected_password in urls:
+            if unquote(urlsplit(url).password or "") != expected_password:
+                raise ValueError(f"{name} must use its matching PostgreSQL password")
+        return self
 
 
 settings = Settings()

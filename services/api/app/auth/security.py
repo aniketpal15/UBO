@@ -26,7 +26,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 def verify_totp(secret: str | None, code: str) -> bool:
     if not secret:
-        return code == "000000"
+        return False
     return pyotp.TOTP(secret).verify(code, valid_window=1)
 
 

@@ -199,7 +199,7 @@ async def invite_team_member(
             full_name=payload.full_name.strip(),
             password_hash=hash_password(payload.password),
             role=payload.role,
-            mfa_enabled=True,
+            mfa_enabled=False,
             is_active=True,
             created_by=auth.user_id,
         )

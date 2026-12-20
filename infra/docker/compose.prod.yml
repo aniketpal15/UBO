@@ -7,12 +7,12 @@ services:
     env_file:
       - ../../.env
     environment:
-      DATABASE_URL: postgresql+asyncpg://ubo_app:ubo_app_dev_pass@postgres:5432/ubo
-      DATABASE_ADMIN_URL: postgresql+asyncpg://ubo_admin:ubo_admin_dev_pass@postgres:5432/ubo
+      DATABASE_URL: postgresql+asyncpg://ubo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/ubo
+      DATABASE_ADMIN_URL: postgresql+asyncpg://ubo_admin:${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}@postgres:5432/ubo
       NEO4J_URI: bolt://neo4j:7687
       REDIS_URL: redis://redis:6379/0
       KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
-      S3_ENDPOINT: http://s3:8333
+      S3_ENDPOINT: http://minio:9000
     ports:
       - "8000:8000"
     depends_on:
@@ -32,12 +32,12 @@ services:
     env_file:
       - ../../.env
     environment:
-      DATABASE_URL: postgresql+asyncpg://ubo_app:ubo_app_dev_pass@postgres:5432/ubo
-      DATABASE_ADMIN_URL: postgresql+asyncpg://ubo_admin:ubo_admin_dev_pass@postgres:5432/ubo
+      DATABASE_URL: postgresql+asyncpg://ubo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/ubo
+      DATABASE_ADMIN_URL: postgresql+asyncpg://ubo_admin:${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}@postgres:5432/ubo
       NEO4J_URI: bolt://neo4j:7687
       REDIS_URL: redis://redis:6379/0
       KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
-      S3_ENDPOINT: http://s3:8333
+      S3_ENDPOINT: http://minio:9000
     restart: unless-stopped
     depends_on:
       postgres:

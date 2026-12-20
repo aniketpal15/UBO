@@ -230,23 +230,35 @@ Key variables defined in `.env.example`:
 
 Run the entire stack (PostgreSQL, Neo4j, Redis, Redpanda, SeaweedFS, FastAPI API, Next.js Web, and Delta Consumer Worker) with one command:
 
-### 1. Build & Start All Services
+### 1. Configure private credentials
+
 ```powershell
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up --build -d
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_hex(32))"
+python -c "import base64, secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())"
 ```
 
-### 2. Run Database Migrations & Seed Demo Tenants/Users
+Generate separate values for `POSTGRES_ADMIN_PASSWORD`, `POSTGRES_APP_PASSWORD`, `SEED_DEFAULT_PASSWORD`, `NEO4J_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, and `JWT_SECRET_KEY`; generate a base64-encoded 32-byte value for `PII_ENCRYPTION_KEY_B64`. Replace every `replace_with_...` value in `.env`, including the matching passwords in `DATABASE_URL` and `DATABASE_ADMIN_URL`. `SEED_DEFAULT_PASSWORD` is used for every demo account; do not use demo seeding in production. Keep `.env` private and never commit it.
+
+The database and infrastructure ports bind to localhost. With an existing PostgreSQL volume, changing `.env` does not rotate the passwords stored in PostgreSQL; update both database role passwords before restarting the app. Existing encrypted PII and webhook secrets must be re-encrypted with a new key before replacing `PII_ENCRYPTION_KEY_B64`.
+
+### 2. Build & Start All Services
 ```powershell
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api alembic upgrade head
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/seed.py
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up --build -d
 ```
 
-### 3. (Optional) Ingest Real-World Corporate Groups & Sanctions Data
+### 3. Run Database Migrations & Seed Demo Tenants/Users
 ```powershell
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/ingest_real_data.py
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api alembic upgrade head
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/seed.py
 ```
 
-### 4. Access the Platform
+### 4. (Optional) Ingest Real-World Corporate Groups & Sanctions Data
+```powershell
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/ingest_real_data.py
+```
+
+### 5. Access the Platform
 - **Web Application:** [http://localhost:3000/login](http://localhost:3000/login)
 - **FastAPI Swagger Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
 - **API Health Check:** [http://localhost:8000/health](http://localhost:8000/health)
@@ -254,19 +266,19 @@ docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec
 ### Useful Docker Lifecycle Commands
 ```powershell
 # Check running containers & health
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml ps
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml ps
 
 # Rebuild only the web frontend after UI edits
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build --no-deps web
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build --no-deps web
 
 # Rebuild only the FastAPI backend after API edits
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build --no-deps api
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build --no-deps api
 
 # Tail logs
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml logs -f api web
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml logs -f api web
 
 # Stop all containers (preserves volumes)
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml down
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml down
 ```
 
 ---
@@ -277,7 +289,7 @@ If you prefer running FastAPI and Next.js directly on your host machine while ke
 
 ### 1. Start Infrastructure Services Only
 ```powershell
-docker compose -f infra/docker/compose.yml up -d
+docker compose --env-file .env -f infra/docker/compose.yml up -d
 ```
 
 ### 2. Setup & Run FastAPI Backend (`services/api`)
@@ -314,7 +326,7 @@ The platform ships with a **100% keyless** real-world data ingestion pipeline in
 Run ingestion manually at any time:
 ```powershell
 # Inside Docker
-docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/ingest_real_data.py
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/ingest_real_data.py
 
 # Or locally from services/api
 .\.venv\Scripts\python.exe db/ingest_real_data.py
@@ -426,5 +438,5 @@ Invoke-WebRequest -Uri http://localhost:3000/login -UseBasicParsing | Select-Obj
 | :--- | :--- | :--- |
 | **`UBO-1004: Tenant context required`** | Logged in as `SUPER_ADMIN` (`tenant_id = null`) and hitting a tenant-scoped API | Expected security isolation. Use `/super-admin` for platform management, or log in with a tenant-scoped account. |
 | **`Role TENANT_ADMIN lacks permission ...`** | Action is reserved for another compliance role (e.g., `MLRO` for case approval, `ANALYST` for proposing/uploading docs) | Sign in with the appropriate 4-Eyes role (`MLRO` or `ANALYST`). |
-| **PostgreSQL `psql` inside Docker** | Container uses `$POSTGRES_USER` and `$POSTGRES_DB` from `.env` | Run: `docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` |
-| **Frontend changes not showing on `:3000`** | Running containerized `ubo-web` image | Rebuild `web`: `docker compose -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build --no-deps web` |
+| **PostgreSQL `psql` inside Docker** | Container uses `$POSTGRES_USER` and `$POSTGRES_DB` from `.env` | Run: `docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` |
+| **Frontend changes not showing on `:3000`** | Running containerized `ubo-web` image | Rebuild `web`: `docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build --no-deps web` |

@@ -5,7 +5,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
 from app.auth.rbac import ROLE_PERMISSIONS, enforce_four_eyes
-from app.auth.security import decode_token, hash_password, verify_password
+from app.auth.security import decode_token, hash_password, verify_password, verify_totp
+from app.core.config import settings
 from app.db.models import Entity
 from app.db.session import tenant_session
 from app.main import app
@@ -35,7 +36,7 @@ async def test_rls_strict_tenant_isolation():
 async def test_auth_login_refresh_and_me():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        r = await client.post("/v1/auth/login", json={"email": "analyst@alpha.local", "password": "UboDevPass!2026"})
+        r = await client.post("/v1/auth/login", json={"email": "analyst@alpha.local", "password": settings.SEED_DEFAULT_PASSWORD})
         assert r.status_code == 200
         data = r.json()
         assert data["role"] == "ANALYST"
@@ -57,7 +58,7 @@ async def test_super_admin_session_is_revoked_on_logout_and_admin_routes_require
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         login = await client.post(
             "/v1/auth/login",
-            json={"email": "superadmin@ubo.local", "password": "UboDevPass!2026"},
+            json={"email": "superadmin@ubo.local", "password": settings.SEED_DEFAULT_PASSWORD},
         )
         assert login.status_code == 200, login.text
         data = login.json()
@@ -83,7 +84,7 @@ async def test_super_admin_session_is_revoked_on_logout_and_admin_routes_require
 
         analyst_login = await client.post(
             "/v1/auth/login",
-            json={"email": "analyst@alpha.local", "password": "UboDevPass!2026"},
+            json={"email": "analyst@alpha.local", "password": settings.SEED_DEFAULT_PASSWORD},
         )
         analyst_headers = {
             "Authorization": f"Bearer {analyst_login.json()['access_token']}"
@@ -103,6 +104,80 @@ def test_passwords_use_salted_bcrypt_and_reject_truncation():
     assert not verify_password("incorrect", first_hash)
     with pytest.raises(ValueError):
         hash_password("x" * 73)
+
+
+def test_totp_requires_a_provisioned_secret():
+    assert not verify_totp(None, "000000")
+
+
+@pytest.mark.asyncio
+async def test_password_change_revokes_other_sessions():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        admin_login = await client.post(
+            "/v1/auth/login",
+            json={"email": "superadmin@ubo.local", "password": settings.SEED_DEFAULT_PASSWORD},
+        )
+        assert admin_login.status_code == 200, admin_login.text
+        admin_headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}
+
+        email = f"password-change-{uuid.uuid4().hex}@alpha.local"
+        created = await client.post(
+            "/v1/super-admin/team",
+            headers=admin_headers,
+            json={
+                "tenant_id": str(TENANT_A_ID),
+                "email": email,
+                "full_name": "Password Change Test",
+                "role": "ANALYST",
+                "password": "OldMemberPass!2026",
+            },
+        )
+        assert created.status_code == 201, created.text
+
+        first_login = await client.post(
+            "/v1/auth/login",
+            json={"email": email, "password": "OldMemberPass!2026"},
+        )
+        second_login = await client.post(
+            "/v1/auth/login",
+            json={"email": email, "password": "OldMemberPass!2026"},
+        )
+        assert first_login.status_code == second_login.status_code == 200
+        first_tokens = first_login.json()
+        second_tokens = second_login.json()
+        first_headers = {"Authorization": f"Bearer {first_tokens['access_token']}"}
+        second_headers = {"Authorization": f"Bearer {second_tokens['access_token']}"}
+
+        changed = await client.post(
+            "/v1/auth/change-password",
+            headers=first_headers,
+            json={
+                "current_password": "OldMemberPass!2026",
+                "new_password": "NewMemberPass!2026",
+            },
+        )
+        assert changed.status_code == 200, changed.text
+        assert (await client.get("/v1/auth/me", headers=first_headers)).status_code == 200
+        assert (await client.get("/v1/auth/me", headers=second_headers)).status_code == 401
+        assert (
+            await client.post(
+                "/v1/auth/refresh",
+                json={"refresh_token": second_tokens["refresh_token"]},
+            )
+        ).status_code == 401
+        assert (
+            await client.post(
+                "/v1/auth/login",
+                json={"email": email, "password": "OldMemberPass!2026"},
+            )
+        ).status_code == 401
+        assert (
+            await client.post(
+                "/v1/auth/login",
+                json={"email": email, "password": "NewMemberPass!2026"},
+            )
+        ).status_code == 200
 
 
 def test_rbac_matrix_and_four_eyes_guard():

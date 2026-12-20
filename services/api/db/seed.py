@@ -4,6 +4,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.auth.security import hash_password
+from app.auth.validation import validate_bcrypt_password
 from app.core.config import settings
 from app.db.models import CompliancePolicy, Entity, Tenant, User
 
@@ -28,7 +29,10 @@ async def seed() -> None:
             ])
             await session.flush()
 
-            pw = hash_password("UboDevPass!2026")
+            seed_password = settings.SEED_DEFAULT_PASSWORD
+            if not seed_password:
+                raise RuntimeError("Set SEED_DEFAULT_PASSWORD before creating demo accounts")
+            pw = hash_password(validate_bcrypt_password(seed_password))
             users = [
                 User(tenant_id=None, email="superadmin@ubo.local", full_name="Platform Super Admin", password_hash=pw, role="SUPER_ADMIN", mfa_enabled=False),
                 User(tenant_id=TENANT_A_ID, email="admin@alpha.local", full_name="Alpha Tenant Admin", password_hash=pw, role="TENANT_ADMIN", mfa_enabled=False),

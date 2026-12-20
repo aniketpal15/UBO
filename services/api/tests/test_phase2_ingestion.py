@@ -2,12 +2,13 @@ import fitz
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from app.core.config import settings
 from app.main import app
 from app.services.normalization import normalize_entity_name
 
 
 async def _login(client: AsyncClient, email: str) -> str:
-    resp = await client.post("/v1/auth/login", json={"email": email, "password": "UboDevPass!2026"})
+    resp = await client.post("/v1/auth/login", json={"email": email, "password": settings.SEED_DEFAULT_PASSWORD})
     assert resp.status_code == 200
     return resp.json()["access_token"]
 

@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from httpx import ASGITransport, AsyncClient
 
+from app.core.config import settings
 from app.main import app
 
 
@@ -30,7 +31,7 @@ async def main() -> None:
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         login = await client.post(
             "/v1/auth/login",
-            json={"email": "admin@alpha.local", "password": "UboDevPass!2026"},
+            json={"email": "admin@alpha.local", "password": settings.SEED_DEFAULT_PASSWORD},
         )
         login.raise_for_status()
         token = login.json()["access_token"]

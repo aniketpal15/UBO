@@ -3,11 +3,12 @@ from uuid import uuid4
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from app.core.config import settings
 from app.main import app
 
 
 async def _login(client: AsyncClient, email: str) -> str:
-    resp = await client.post("/v1/auth/login", json={"email": email, "password": "UboDevPass!2026"})
+    resp = await client.post("/v1/auth/login", json={"email": email, "password": settings.SEED_DEFAULT_PASSWORD})
     assert resp.status_code == 200
     return resp.json()["access_token"]
 
@@ -205,7 +206,6 @@ async def test_tier2_tenant_admin_team_policy_studio_and_api_keys():
             json={
                 "email": member_email,
                 "password": "NewMemberPass!2026",
-                "totp_code": "000000",
             },
         )
         assert member_login.status_code == 200, member_login.text
@@ -232,7 +232,6 @@ async def test_tier2_tenant_admin_team_policy_studio_and_api_keys():
             json={
                 "email": member_email,
                 "password": "NewMemberPass!2026",
-                "totp_code": "000000",
             },
         )
         assert second_login.status_code == 200
@@ -262,7 +261,6 @@ async def test_tier2_tenant_admin_team_policy_studio_and_api_keys():
             json={
                 "email": member_email,
                 "password": "NewMemberPass!2026",
-                "totp_code": "000000",
             },
         )
         assert blocked_login.status_code == 401
@@ -279,7 +277,6 @@ async def test_tier2_tenant_admin_team_policy_studio_and_api_keys():
             json={
                 "email": member_email,
                 "password": "NewMemberPass!2026",
-                "totp_code": "000000",
             },
         )
         assert allowed_again.status_code == 200, allowed_again.text

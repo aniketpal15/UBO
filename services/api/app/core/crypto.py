@@ -1,7 +1,6 @@
 """AES-256-GCM field-level PII encryption for UBO natural-person attributes."""
 
 import base64
-import hashlib
 import os
 
 from cryptography.exceptions import InvalidTag
@@ -14,10 +13,7 @@ _NONCE_LEN = 12
 
 
 def _get_aes_key() -> bytes:
-    raw = base64.b64decode(settings.PII_ENCRYPTION_KEY_B64.encode("ascii"))
-    if len(raw) == 32:
-        return raw
-    return hashlib.sha256(raw).digest()
+    return base64.b64decode(settings.PII_ENCRYPTION_KEY_B64.encode("ascii"), validate=True)
 
 
 def encrypt_pii(plaintext: str, aad: str | None = None) -> str:

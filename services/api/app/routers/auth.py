@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 
 from app.auth.rbac import AuthContext, ensure_active_user_session, get_current_auth
 from app.auth.security import create_token, decode_token, hash_password, verify_password, verify_totp
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/v1/auth", tags=["auth"])
 class LoginRequest(BaseModel):
     email: str = Field(min_length=3, pattern=EMAIL_PATTERN)
     password: str
-    totp_code: str = "000000"
+    totp_code: str = ""
 
 
 class RefreshRequest(BaseModel):
@@ -47,11 +47,17 @@ async def login(body: LoginRequest) -> TokenResponse:
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail={"code": "UBO-1001", "message": "Invalid credentials"},
                 )
-            if user.mfa_enabled and not verify_totp(user.totp_secret, body.totp_code):
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail={"code": "UBO-1004", "message": "Invalid MFA TOTP code"},
-                )
+            if user.mfa_enabled:
+                if not user.totp_secret:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail={"code": "UBO-1004", "message": "MFA enrollment is required"},
+                    )
+                if not verify_totp(user.totp_secret, body.totp_code):
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail={"code": "UBO-1004", "message": "Invalid MFA TOTP code"},
+                    )
             now = datetime.now(timezone.utc)
             user.last_login_at = now
             if user.tenant_id is not None:
@@ -265,4 +271,28 @@ async def change_password(body: ChangePasswordRequest, auth: AuthContext = Depen
                     detail={"code": "UBO-1001", "message": "Current password is incorrect"},
                 )
             user.password_hash = hash_password(body.new_password)
+            now = datetime.now(timezone.utc)
+            await session.execute(
+                update(UserSession)
+                .where(
+                    UserSession.user_id == auth.user_id,
+                    UserSession.id != auth.session_id,
+                    UserSession.logout_at.is_(None),
+                )
+                .values(logout_at=now, ended_reason="PASSWORD_CHANGED")
+            )
+            if auth.tenant_id is not None:
+                await session.execute(
+                    text("SELECT set_config('app.current_tenant_id', :tenant_id, true)"),
+                    {"tenant_id": str(auth.tenant_id)},
+                )
+                await append_audit_log(
+                    session,
+                    tenant_id=auth.tenant_id,
+                    actor_id=auth.user_id,
+                    action="USER_PASSWORD_CHANGED",
+                    target_type="USER",
+                    target_id=auth.user_id,
+                    payload={},
+                )
     return {"status": "password_updated"}

@@ -4,10 +4,11 @@ services:
     container_name: ubo-postgres
     environment:
       POSTGRES_USER: ubo_admin
-      POSTGRES_PASSWORD: ubo_admin_dev_pass
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
       POSTGRES_DB: ubo
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - ubo_pgdata:/var/lib/postgresql/data
       - ./postgres/01_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
@@ -21,15 +22,15 @@ services:
     image: neo4j:5.24-community
     container_name: ubo-neo4j
     environment:
-      NEO4J_AUTH: neo4j/ubo_neo4j_dev_pass
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}
       NEO4J_PLUGINS: '["apoc"]'
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
     volumes:
       - ubo_neo4jdata:/data
     healthcheck:
-      test: ["CMD-SHELL", "cypher-shell -u neo4j -p ubo_neo4j_dev_pass 'RETURN 1' || exit 1"]
+      test: ["CMD-SHELL", "cypher-shell -u \"$${NEO4J_AUTH%/*}\" -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 12
@@ -38,7 +39,7 @@ services:
     image: redis:7-alpine
     container_name: ubo-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -59,8 +60,8 @@ services:
       - --memory 512M
       - --mode dev-container
     ports:
-      - "19092:19092"
-      - "18082:18082"
+      - "127.0.0.1:19092:19092"
+      - "127.0.0.1:18082:18082"
     healthcheck:
       test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
       interval: 10s
@@ -72,7 +73,7 @@ services:
     container_name: ubo-s3
     command: "server -s3 -s3.port=9000 -dir=/data"
     ports:
-      - "9000:9000"
+      - "127.0.0.1:19000:9000"
     volumes:
       - ubo_miniodata:/data
     healthcheck:
