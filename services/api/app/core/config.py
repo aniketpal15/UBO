@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     POSTGRES_ADMIN_PASSWORD: str = Field(pattern=r"^[a-f0-9]{64}$")
     POSTGRES_APP_PASSWORD: str = Field(pattern=r"^[a-f0-9]{64}$")
     SEED_DEFAULT_PASSWORD: str = ""
+    BOOTSTRAP_SUPER_ADMIN_EMAIL: str = ""
+    BOOTSTRAP_SUPER_ADMIN_PASSWORD: str = ""
+    BOOTSTRAP_TENANT_ADMIN_EMAIL: str = ""
+    BOOTSTRAP_TENANT_ADMIN_PASSWORD: str = ""
+    BOOTSTRAP_TENANT_NAME: str = ""
+    BOOTSTRAP_TENANT_SLUG: str = ""
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
     NEO4J_PASSWORD: str = Field(min_length=16)
@@ -80,6 +86,13 @@ class Settings(BaseSettings):
     def reject_unreplaced_seed_password(cls, value: str) -> str:
         if value and (value.startswith("replace_") or len(value) < 16):
             raise ValueError("SEED_DEFAULT_PASSWORD must be a private password of at least 16 characters")
+        return value
+
+    @field_validator("BOOTSTRAP_SUPER_ADMIN_PASSWORD", "BOOTSTRAP_TENANT_ADMIN_PASSWORD")
+    @classmethod
+    def reject_unreplaced_bootstrap_passwords(cls, value: str) -> str:
+        if value and (value.startswith("replace_") or len(value) < 16):
+            raise ValueError("Bootstrap passwords must be private values of at least 16 characters")
         return value
 
     @model_validator(mode="after")

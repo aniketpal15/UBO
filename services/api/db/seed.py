@@ -1,77 +1,151 @@
 import asyncio
-import uuid
-from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+import re
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.auth.security import hash_password
 from app.auth.validation import validate_bcrypt_password
 from app.core.config import settings
-from app.db.models import CompliancePolicy, Entity, Tenant, User
+from app.db.models import CompliancePolicy, Tenant, User
 
-TENANT_A_ID = uuid.UUID("11111111-1111-1111-1111-111111111111")
-TENANT_B_ID = uuid.UUID("22222222-2222-2222-2222-222222222222")
+_SLUG_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+async def _find_user(session: AsyncSession, email: str) -> User | None:
+    users = (
+        await session.execute(
+            select(User).where(func.lower(User.email) == email).limit(2)
+        )
+    ).scalars().all()
+    if len(users) > 1:
+        raise RuntimeError(f"Multiple accounts found for configured bootstrap email: {email}")
+    return users[0] if users else None
+
+
+def _password_hash(password: str, setting_name: str) -> str:
+    if not password:
+        raise RuntimeError(f"Set {setting_name} before creating its bootstrap account")
+    return hash_password(validate_bcrypt_password(password))
+
+
+def _validate_existing_bootstrap_identity(
+    user: User,
+    *,
+    expected_role: str,
+    expected_tenant_id: UUID | None,
+    setting_name: str,
+) -> None:
+    if user.role != expected_role or user.tenant_id != expected_tenant_id:
+        raise RuntimeError(
+            f"{setting_name} matches an account with an unexpected role or tenant; "
+            "refusing to promote or move it"
+        )
 
 
 async def seed() -> None:
-    admin_engine = create_async_engine(settings.DATABASE_ADMIN_URL, echo=False)
-    Session = async_sessionmaker(admin_engine, expire_on_commit=False)
+    super_admin_email = settings.BOOTSTRAP_SUPER_ADMIN_EMAIL.strip().lower()
+    tenant_admin_email = settings.BOOTSTRAP_TENANT_ADMIN_EMAIL.strip().lower()
+    tenant_name = settings.BOOTSTRAP_TENANT_NAME.strip()
+    tenant_slug = settings.BOOTSTRAP_TENANT_SLUG.strip().lower()
 
-    async with Session() as session:
-        async with session.begin():
-            existing = await session.execute(select(Tenant).where(Tenant.id == TENANT_A_ID))
-            if existing.scalar_one_or_none():
-                print("Seed already present.")
-                return
+    if not super_admin_email or not tenant_name or not _SLUG_PATTERN.fullmatch(tenant_slug):
+        raise RuntimeError(
+            "Set BOOTSTRAP_SUPER_ADMIN_EMAIL, BOOTSTRAP_TENANT_NAME, and a valid "
+            "BOOTSTRAP_TENANT_SLUG before seeding"
+        )
+    if settings.BOOTSTRAP_TENANT_ADMIN_PASSWORD and not tenant_admin_email:
+        raise RuntimeError("Set BOOTSTRAP_TENANT_ADMIN_EMAIL before its password")
+    if tenant_admin_email == super_admin_email:
+        raise RuntimeError("Super Admin and Tenant Admin must use different email addresses")
 
-            session.add_all([
-                Tenant(id=TENANT_A_ID, name="Alpha Bank AG", slug="alpha-bank", tier="ENTERPRISE", residency_region="EU"),
-                Tenant(id=TENANT_B_ID, name="Beta FinTech Ltd", slug="beta-fintech", tier="GROWTH", residency_region="UK"),
-            ])
-            await session.flush()
+    engine = create_async_engine(settings.DATABASE_ADMIN_URL, echo=False)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
-            seed_password = settings.SEED_DEFAULT_PASSWORD
-            if not seed_password:
-                raise RuntimeError("Set SEED_DEFAULT_PASSWORD before creating demo accounts")
-            pw = hash_password(validate_bcrypt_password(seed_password))
-            users = [
-                User(tenant_id=None, email="superadmin@ubo.local", full_name="Platform Super Admin", password_hash=pw, role="SUPER_ADMIN", mfa_enabled=False),
-                User(tenant_id=TENANT_A_ID, email="admin@alpha.local", full_name="Alpha Tenant Admin", password_hash=pw, role="TENANT_ADMIN", mfa_enabled=False),
-                User(tenant_id=TENANT_A_ID, email="mlro@alpha.local", full_name="Alpha MLRO", password_hash=pw, role="MLRO", mfa_enabled=False),
-                User(tenant_id=TENANT_A_ID, email="analyst@alpha.local", full_name="Alpha Analyst", password_hash=pw, role="ANALYST", mfa_enabled=False),
-                User(tenant_id=TENANT_A_ID, email="auditor@alpha.local", full_name="Alpha Auditor", password_hash=pw, role="AUDITOR", mfa_enabled=False),
-                User(tenant_id=TENANT_A_ID, email="viewer@alpha.local", full_name="Alpha Viewer", password_hash=pw, role="VIEWER", mfa_enabled=False),
-                User(tenant_id=TENANT_B_ID, email="analyst@beta.local", full_name="Beta Analyst", password_hash=pw, role="ANALYST", mfa_enabled=False),
-            ]
-            session.add_all(users)
-            await session.flush()
+    try:
+        async with session_factory() as session, session.begin():
+            tenant = (
+                await session.execute(select(Tenant).where(Tenant.slug == tenant_slug))
+            ).scalar_one_or_none()
+            if tenant is None:
+                tenant = Tenant(name=tenant_name, slug=tenant_slug)
+                session.add(tenant)
+                await session.flush()
+            elif tenant.name != tenant_name:
+                raise RuntimeError("Configured tenant name does not match the existing tenant slug")
 
-            admin_alpha = users[1]
-            session.add(CompliancePolicy(tenant_id=TENANT_A_ID, version=1, created_by=admin_alpha.id))
-            session.add_all([
-                Entity(
-                    tenant_id=TENANT_A_ID,
-                    neo4j_node_id="le_alpha_01",
-                    legal_name="Nordic Maritime Holdings S.A.",
-                    normalized_name="NORDIC MARITIME HOLDINGS",
-                    entity_type="CORP_PRIV",
-                    jurisdiction_code="LU",
-                    reg_number="B218940",
-                    risk_tier="MEDIUM",
-                ),
-                Entity(
-                    tenant_id=TENANT_B_ID,
-                    neo4j_node_id="le_beta_01",
-                    legal_name="Thames Payments Limited",
-                    normalized_name="THAMES PAYMENTS",
-                    entity_type="CORP_PRIV",
-                    jurisdiction_code="GB",
-                    reg_number="12948211",
-                    risk_tier="LOW",
-                ),
-            ])
-            print("Seeded 2 tenants, 6 RBAC users, policy v1, and 2 isolated entities.")
+            super_admin = await _find_user(session, super_admin_email)
+            if super_admin is None:
+                super_admin = User(
+                    email=super_admin_email,
+                    full_name="Super Admin",
+                    password_hash=_password_hash(
+                        settings.BOOTSTRAP_SUPER_ADMIN_PASSWORD,
+                        "BOOTSTRAP_SUPER_ADMIN_PASSWORD",
+                    ),
+                    role="SUPER_ADMIN",
+                    tenant_id=None,
+                    mfa_enabled=False,
+                    is_active=True,
+                )
+                session.add(super_admin)
+                await session.flush()
+            else:
+                _validate_existing_bootstrap_identity(
+                    super_admin,
+                    expected_role="SUPER_ADMIN",
+                    expected_tenant_id=None,
+                    setting_name="BOOTSTRAP_SUPER_ADMIN_EMAIL",
+                )
 
-    await admin_engine.dispose()
+            tenant_admin_created = False
+            if tenant_admin_email:
+                tenant_admin = await _find_user(session, tenant_admin_email)
+                if tenant_admin is None and settings.BOOTSTRAP_TENANT_ADMIN_PASSWORD:
+                    tenant_admin = User(
+                        tenant_id=tenant.id,
+                        email=tenant_admin_email,
+                        full_name="Tenant Admin",
+                        password_hash=_password_hash(
+                            settings.BOOTSTRAP_TENANT_ADMIN_PASSWORD,
+                            "BOOTSTRAP_TENANT_ADMIN_PASSWORD",
+                        ),
+                        role="TENANT_ADMIN",
+                        mfa_enabled=False,
+                        is_active=True,
+                        created_by=super_admin.id,
+                    )
+                    session.add(tenant_admin)
+                    tenant_admin_created = True
+                elif tenant_admin is not None:
+                    _validate_existing_bootstrap_identity(
+                        tenant_admin,
+                        expected_role="TENANT_ADMIN",
+                        expected_tenant_id=tenant.id,
+                        setting_name="BOOTSTRAP_TENANT_ADMIN_EMAIL",
+                    )
+
+            policy_exists = (
+                await session.execute(
+                    select(CompliancePolicy.id)
+                    .where(CompliancePolicy.tenant_id == tenant.id)
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            if policy_exists is None:
+                session.add(
+                    CompliancePolicy(
+                        tenant_id=tenant.id,
+                        version=1,
+                        created_by=super_admin.id,
+                    )
+                )
+
+        status = "created" if tenant_admin_created else "retained or awaiting its password"
+        print(f"Bootstrap complete: one tenant, one Super Admin, Tenant Admin {status}.")
+    finally:
+        await engine.dispose()
 
 
 if __name__ == "__main__":

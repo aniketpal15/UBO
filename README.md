@@ -1,8 +1,10 @@
 <div align="center">
 
-# 🛡️ UBO — Continuous Ultimate Beneficial Ownership Registry & Corporate Verification Platform
+# UBO Registry
 
-**Enterprise Multi-Tenant RegTech Platform for Corporate KYB Intake, Multi-Hop Ownership Graph Traversal, Leontief Circular-Holding UBO Resolution, Sanctions Screening, 4-Eyes EDD Governance, and Regulator-Ready Audit Dossiers**
+**A multi-tenant platform for corporate KYB intake, ownership analysis, compliance review, and audit-ready reporting.**
+
+UBO Registry combines a Next.js web application, a FastAPI service, PostgreSQL, Neo4j, and supporting infrastructure. Compliance teams can register entities, explore ownership relationships, resolve ultimate beneficial owners (UBOs), review screening and risk signals, manage cases, and export dossiers.
 
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2015%20%7C%20TypeScript-000000?style=for-the-badge&logo=nextdotjs)](apps/web)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.13-009688?style=for-the-badge&logo=fastapi)](services/api)
@@ -16,37 +18,39 @@
 
 ## 📑 Table of Contents
 
-1. [Executive Overview](#-executive-overview)
+1. [Project Overview](#project-overview)
 2. [System Architecture](#-system-architecture)
 3. [Technology Stack](#-technology-stack)
-4. [Complete Repository Structure](#-complete-repository-structure)
+4. [Repository Structure](#repository-structure)
 5. [Prerequisites & Environment Setup](#-prerequisites--environment-setup)
 6. [Quick Start — Full-Stack Docker Compose (Recommended)](#-quick-start--full-stack-docker-compose-recommended)
 7. [Quick Start — Local Development (Without Containerized App)](#-quick-start--local-development-without-containerized-app)
 8. [Real-World Data Ingestion (GLEIF + SEC EDGAR + OFAC)](#-real-world-data-ingestion-gleif--sec-edgar--ofac)
 9. [2-Tier Multi-Tenant RBAC & Access Model](#-2-tier-multi-tenant-rbac--access-model)
-10. [Frontend Routes & UI Map](#-frontend-routes--ui-map)
-11. [Backend API Routers & Endpoints](#-backend-api-routers--endpoints)
-12. [Testing, Benchmarks & Verification](#-testing-benchmarks--verification)
-13. [Troubleshooting & Operations](#-troubleshooting--operations)
+10. [Security, Accounts, and Deployment Notes](#security-accounts-and-deployment-notes)
+11. [Frontend Routes & UI Map](#-frontend-routes--ui-map)
+12. [Backend API Routers & Endpoints](#-backend-api-routers--endpoints)
+13. [Testing, Benchmarks & Verification](#-testing-benchmarks--verification)
+14. [Troubleshooting & Operations](#-troubleshooting--operations)
 
 ---
 
-## 🎯 Executive Overview
+## Project Overview
 
-**UBO Registry** is a production-grade, multi-tenant **Know Your Business (KYB)** and **Ultimate Beneficial Ownership (UBO)** intelligence platform designed for financial institutions, compliance teams, MLROs, and platform operators.
+UBO Registry is a software platform for Know Your Business (KYB) and UBO workflows. It provides tenant-scoped workspaces for compliance teams and platform-level administration for Super Admins. The repository contains the web client, API, database migrations, test suites, and local Docker Compose infrastructure.
 
-### Key Capabilities
-- **Multi-Tenant PostgreSQL Row-Level Security (RLS):** Strict tenant isolation (`tenant_id` scoping + `UBO-1004` enforcement) so organizations never see each other's entities, cases, webhooks, or audit logs.
-- **Leontief Circular-Holding UBO Solver:** Resolves direct, indirect, and cyclic corporate ownership chains using NumPy matrix inversion $(I - W)^{-1} \cdot D$ in [`services/api/app/services/ubo_solver.py`](services/api/app/services/ubo_solver.py).
-- **12 Shell-Company Heuristics & Risk Scoring:** Evaluates circular ownership, offshore/SPV layering, nominee directors, shared addresses, and rapid ownership mutations.
-- **Interactive Ownership Graph Explorer:** Cytoscape.js DAG visualization (`apps/web/src/app/entities/[id]/graph/page.tsx`) backed by Neo4j 5.x multi-hop traversal.
-- **Real-World Public Registry Ingestion:** 100% keyless ingestion from **GLEIF** (Legal Entity Identifiers & Level-2 parent-child relationships), **SEC EDGAR**, and **OFAC SDN** sanctions cache (`services/api/app/data/ofac_sdn_cache.json`).
-- **Sanctions & 50% Rule Screening:** Automated entity & UBO screening against OFAC SDN lists with whitelist suppression support.
-- **4-Eyes Maker-Checker EDD Governance:** Enforces separation of duties (`ANALYST` proposes → `MLRO` approves/rejects; self-approval blocked with HTTP `403 UBO-1003`).
-- **Continuous Delta Monitoring:** AES-256-GCM encrypted webhook subscriptions, HMAC-SHA256 signed deliveries, Redpanda/Kafka `delta.alerts` stream, and background consumer worker (`services/api/app/workers/delta_consumer.py`).
-- **Cryptographic SHA-256 Audit Ledger:** Append-only, hash-chained audit trail with live chain integrity verification.
-- **Regulator-Ready Dossiers:** One-click PDF (PyMuPDF) and structured JSON beneficial ownership dossier exports with SHA-256 provenance.
+### Main workflows
+
+- Create and review legal-entity records for KYB.
+- Build and inspect multi-hop ownership graphs.
+- Calculate direct and indirect ownership interests, including circular holdings.
+- Screen entities and beneficial owners against the included sanctions reference data.
+- Create enhanced due diligence cases with maker-checker approval.
+- Manage tenant members, policy thresholds, API keys, and monitoring subscriptions.
+- Record audit events and export PDF or JSON compliance dossiers.
+- Manage tenants and platform integrations through the Super Admin workspace.
+
+The application integrates with external registry sources where configured. Results and capabilities depend on the selected connectors, their configuration, and the availability and terms of those external services.
 
 ---
 
@@ -73,26 +77,29 @@ flowchart LR
 | **Frontend** | Next.js 15 (App Router), React, TypeScript, Tailwind CSS v4, `lucide-react`, `next-themes` | Multi-role UI, dark/light theme, responsive sidebar, auth context |
 | **Graph UI** | Cytoscape.js | Interactive UBO & corporate ownership DAG explorer |
 | **Backend API** | FastAPI, Uvicorn, Pydantic v2, SQLAlchemy (Async), Alembic | Async REST API, OpenAPI schema, security headers, RBAC |
-| **Math & PDF** | NumPy, PyMuPDF (`fitz`) | Leontief circular-ownership solver & PDF dossier generation |
-| **Security** | JWT (HS256), bcrypt/passlib, PyOTP (MFA), `cryptography` (AES-256-GCM) | Auth, 2FA TOTP, PII field encryption, HMAC webhook signing |
+| **Math & PDF** | NumPy, PyMuPDF (`fitz`) | Ownership calculations and PDF dossier generation |
+| **Security** | JWT (HS256), bcrypt/passlib, PyOTP (MFA), `cryptography` (AES-256-GCM) | Authentication, MFA, encrypted PII/secrets, and signed webhook deliveries |
 | **Relational DB** | PostgreSQL 16 | Primary store with Row-Level Security (RLS) & trigram matching |
 | **Graph DB** | Neo4j 5.x | Multi-hop ownership graph traversal & cycle detection |
 | **Streaming & Cache** | Redpanda (Kafka), Redis 7 | Event-driven delta monitoring & caching |
 | **Object Storage** | SeaweedFS (S3-compatible) | Data-residency partitioned storage (`EU`, `US`, `UK` buckets) |
-| **Testing & CI** | Pytest, `tsc`, Next.js build, GitHub Actions | Automated phase tests, latency p95 benchmark, CI pipeline |
+| **Testing & CI** | Pytest, TypeScript, Next.js build, GitHub Actions | Targeted API security test and frontend type/build checks; additional API tests are run separately |
 
 ---
 
-## 📁 Complete Repository Structure
+## Repository Structure
+
+The tree below highlights the main runtime, test, and deployment files. Generated dependencies and local secrets are intentionally excluded: `node_modules/`, Python virtual environments, build output, and `.env` are not part of the repository. `.env.example` contains placeholders only.
 
 ```text
 UBO/
 ├── .env.example                                  # Environment variable template
+├── .gitignore                                    # Local secrets, dependencies, and generated artifacts
 ├── .github/
-│   └── workflows/ci.yml                          # GitHub Actions CI workflow
-├── package.json                                  # Root workspace manifest
+│   └── workflows/ci.yml                          # GitHub Actions checks
+├── package.json                                  # npm workspace scripts
+├── package-lock.json                             # Locked JavaScript dependencies
 ├── README.md                                     # Project documentation
-├── UBO_PRD.pdf                                   # Product Requirements Document
 │
 ├── apps/
 │   └── web/                                      # Next.js 15 Frontend (:3000)
@@ -104,8 +111,8 @@ UBO/
 │           ├── app/                              # App Router pages (see Routes table)
 │           │   ├── page.tsx                      # / — Command Center
 │           │   ├── login/page.tsx                # /login — Sign In
-│           │   ├── admin/page.tsx                # /admin — Tenant Admin Panel
-│           │   ├── super-admin/page.tsx          # /super-admin — Platform Super Admin
+│           │   ├── admin/                        # Tenant workspace and team management
+│           │   ├── super-admin/                  # Platform administration and team management
 │           │   ├── entities/                     # /entities, /entities/new, /entities/[id], /entities/[id]/graph
 │           │   ├── cases/                        # /cases, /cases/[id]
 │           │   ├── dossiers/page.tsx             # /dossiers — PDF & JSON Dossiers
@@ -148,7 +155,7 @@ UBO/
 │       │   │   ├── models.py                     # SQLAlchemy ORM models
 │       │   │   └── session.py                    # Async engine, RLS tenant & super-admin sessions
 │       │   ├── routers/
-│       │   │   ├── health.py                     # /health, /ready
+│       │   │   ├── health.py                     # /health (PostgreSQL connectivity)
 │       │   │   ├── auth.py                       # /v1/auth/* (login, refresh, me, password)
 │       │   │   ├── entities.py                   # /v1/entities/* (intake, list, detail, search)
 │       │   │   ├── graph.py                      # /v1/graph/* (ownership DAG & Leontief UBOs)
@@ -174,11 +181,12 @@ UBO/
 │       │       └── delta_consumer.py             # Background Kafka delta.alerts consumer
 │       ├── db/
 │       │   ├── migrations/                       # Alembic schema & RLS migrations
-│       │   ├── seed.py                           # Seeds Alpha Bank AG, Beta FinTech & 6 demo users
+│       │   ├── seed.py                           # Bootstraps configured tenant administrators
 │       │   └── ingest_real_data.py               # CLI script to ingest real corporate groups
 │       └── tests/
 │           ├── conftest.py
 │           ├── benchmark_p95.py                  # <800ms p95 latency benchmark
+│           ├── test_seed_bootstrap.py            # Bootstrap role/scope regression tests
 │           ├── test_phase1_rls_auth.py
 │           ├── test_phase2_ingestion.py
 │           ├── test_phase3_graph_solver.py
@@ -193,6 +201,8 @@ UBO/
         ├── compose.prod.yml                      # App services: api, web, delta-consumer worker
         └── postgres/                             # Postgres init scripts
 ```
+
+`services/api/app/` contains the API routers, authorization and cryptography helpers, connectors, business services, and background worker. `apps/web/src/` contains the Next.js routes, shared components, authentication context, and typed API client. Database schema changes are versioned under `services/api/db/migrations/`.
 
 ---
 
@@ -220,9 +230,9 @@ Key variables defined in `.env.example`:
 | **Streaming & Cache** | `KAFKA_BOOTSTRAP_SERVERS`, `REDIS_URL` | Redpanda broker & Redis cache |
 | **Object Storage** | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_EU`, `S3_BUCKET_US`, `S3_BUCKET_UK` | SeaweedFS S3 buckets by data residency |
 | **Auth & Crypto** | `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS`, `PII_ENCRYPTION_KEY_B64` | JWT signing + base64 32-byte AES-256-GCM key |
-| **Data Connectors** | `GLEIF_API_BASE`, `UK_CH_API_KEY`, `SEC_EDGAR_USER_AGENT` | GLEIF & SEC EDGAR work 100% keyless |
+| **Data Connectors** | `GLEIF_API_BASE`, `GLEIF_ALLOW_LIVE` | GLEIF live lookup is optional; deterministic fallback is available |
 | **LLM (Optional)** | `LLM_PROVIDER`, `GEMINI_API_KEY`, `OPENAI_API_KEY` | Optional AI extraction enrichment |
-| **Frontend** | `NEXT_PUBLIC_API_BASE_URL` | Backend API URL (default: `http://localhost:8000`) |
+| **Frontend** | `NEXT_PUBLIC_API_URL` | Public API URL embedded at build time (default: `http://localhost:8000`; not a secret) |
 
 ---
 
@@ -238,7 +248,9 @@ python -c "import secrets; print(secrets.token_hex(32))"
 python -c "import base64, secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())"
 ```
 
-Generate separate values for `POSTGRES_ADMIN_PASSWORD`, `POSTGRES_APP_PASSWORD`, `SEED_DEFAULT_PASSWORD`, `NEO4J_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, and `JWT_SECRET_KEY`; generate a base64-encoded 32-byte value for `PII_ENCRYPTION_KEY_B64`. Replace every `replace_with_...` value in `.env`, including the matching passwords in `DATABASE_URL` and `DATABASE_ADMIN_URL`. `SEED_DEFAULT_PASSWORD` is used for every demo account; do not use demo seeding in production. Keep `.env` private and never commit it.
+Generate unique values for the database, Neo4j, S3, and JWT credentials. Set `BOOTSTRAP_SUPER_ADMIN_EMAIL` and a private `BOOTSTRAP_SUPER_ADMIN_PASSWORD` for a fresh database. Set the Tenant Admin email and password only if you intend to create that account during bootstrap; otherwise leave its password empty. Generate a separate base64-encoded 32-byte value for `PII_ENCRYPTION_KEY_B64`. Update the database URLs to use the matching database passwords. `SEED_DEFAULT_PASSWORD` is only for test fixtures.
+
+The root `.env` file is local configuration and must never be committed. `.env.example` is a safe template containing placeholders. `NEXT_PUBLIC_API_URL` is intentionally public and is included in the frontend bundle; never put credentials or API keys in any `NEXT_PUBLIC_*` variable.
 
 The database and infrastructure ports bind to localhost. With an existing PostgreSQL volume, changing `.env` does not rotate the passwords stored in PostgreSQL; update both database role passwords before restarting the app. Existing encrypted PII and webhook secrets must be re-encrypted with a new key before replacing `PII_ENCRYPTION_KEY_B64`.
 
@@ -247,16 +259,21 @@ The database and infrastructure ports bind to localhost. With an existing Postgr
 docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up --build -d
 ```
 
-### 3. Run Database Migrations & Seed Demo Tenants/Users
+### 3. Run Database Migrations & Bootstrap Configured Accounts
 ```powershell
 docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api alembic upgrade head
-docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/seed.py
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python -m db.seed
 ```
 
-### 4. (Optional) Ingest Real-World Corporate Groups & Sanctions Data
+The bootstrap script creates only the configured tenant, Super Admin, and (when its password is configured) Tenant Admin. It does not insert demo entities or extra test users.
+Existing accounts are retained only when their role and tenant scope already match; bootstrap will not promote, move, or reactivate an existing account. A fresh database requires the Super Admin password to be supplied through a private deployment secret.
+
+### 4. (Optional) Ingest External Registry & Sanctions Data
 ```powershell
-docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/ingest_real_data.py
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python -m db.ingest_real_data
 ```
+
+This command fetches from public GLEIF, SEC EDGAR, and OFAC sources and writes records to the configured databases. Review its scope and external data terms before running it outside a development environment.
 
 ### 5. Access the Platform
 - **Web Application:** [http://localhost:3000/login](http://localhost:3000/login)
@@ -299,37 +316,37 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 alembic upgrade head
-python db/seed.py
+python -m db.seed
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### 3. Setup & Run Next.js Frontend (`apps/web`)
 Open a second terminal:
 ```powershell
-cd apps/web
-npm install
-npm run dev
+# Run from the repository root
+npm ci
+npm run dev:web
 ```
 
-Open [http://localhost:3000/login](http://localhost:3000/login).
+The frontend defaults to `http://localhost:8000` for its API. If you need a different API URL for local development, set `NEXT_PUBLIC_API_URL` in `apps/web/.env.local`. Open [http://localhost:3000/login](http://localhost:3000/login).
 
 ---
 
 ## 🌍 Real-World Data Ingestion (GLEIF + SEC EDGAR + OFAC)
 
-The platform ships with a **100% keyless** real-world data ingestion pipeline in [`services/api/app/services/real_data_ingestor.py`](services/api/app/services/real_data_ingestor.py) and [`services/api/db/ingest_real_data.py`](services/api/db/ingest_real_data.py):
+The optional ingestion pipeline is implemented in [`services/api/app/services/real_data_ingestor.py`](services/api/app/services/real_data_ingestor.py) and [`services/api/db/ingest_real_data.py`](services/api/db/ingest_real_data.py). It uses public endpoints where available:
 
 - **GLEIF API:** Fetches verified Legal Entity Identifiers (LEIs), registered addresses, jurisdictions, and parent/subsidiary ownership relationships.
-- **SEC EDGAR:** Pulls public corporate filing metadata (`SEC_EDGAR_USER_AGENT`).
+- **SEC EDGAR:** Retrieves public corporate filing metadata from the SEC submissions API.
 - **OFAC SDN Cache:** Screens against real sanctioned entities stored in [`services/api/app/data/ofac_sdn_cache.json`](services/api/app/data/ofac_sdn_cache.json).
 
-Run ingestion manually at any time:
+Run ingestion manually after reviewing the target tenant and data scope:
 ```powershell
 # Inside Docker
-docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python db/ingest_real_data.py
+docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml exec api python -m db.ingest_real_data
 
 # Or locally from services/api
-.\.venv\Scripts\python.exe db/ingest_real_data.py
+.\.venv\Scripts\python.exe -m db.ingest_real_data
 ```
 
 ---
@@ -347,6 +364,8 @@ The platform separates **Tier 1 Platform Administration** (`tenant_id = null`) f
 | **`MLRO`** | Tenant Organization | `/` | 7 Tenant Workspace Tabs |
 | **`ANALYST`** | Tenant Organization | `/` | 7 Tenant Workspace Tabs |
 | **`AUDITOR`** | Tenant Organization | `/` | 7 Tenant Workspace Tabs |
+| **`VIEWER`** | Tenant Organization | `/` | Read-only entity and case access |
+| **`API_KEY`** | Service identity | N/A | Permission-limited API access; no user interface |
 
 > Provisioning and initial tenant/admin setup are managed via `services/api/db/seed.py` locally or through the Tier 1 `/super-admin` and Tier 2 `/admin` panels.
 
@@ -358,6 +377,40 @@ By design, **Platform Super Admin** (`SUPER_ADMIN`) has `tenant_id = null` and m
 2. **`MLRO`** reviews and approves/rejects the case (`/cases/[id]`). Self-approval by the Maker is blocked (`403 UBO-1003`).
 3. **`TENANT_ADMIN`** manages team members, threshold rules, API keys (`/admin`), and delta webhook subscriptions (`/monitoring`).
 4. **`AUDITOR`** inspects and exports the immutable SHA-256 hash-chained audit trail (`/audit`) and compliance dossiers (`/dossiers`).
+
+---
+
+## Security, Accounts, and Deployment Notes
+
+### Authentication and authorization
+
+- API requests use signed JWT access tokens and validate the associated active user session.
+- Passwords are stored as bcrypt hashes. TOTP-based MFA is supported.
+- Backend permission checks enforce role access; tenant-scoped database operations use PostgreSQL row-level security.
+- The Super Admin is platform-scoped (`tenant_id = null`); tenant members operate within their assigned tenant. The UI does not replace server-side authorization.
+- The configured bootstrap script refuses to promote, move, or reactivate existing accounts. Existing accounts must already have the expected role and tenant scope.
+
+These are application security controls, not a guarantee that every deployment is secure. Review the code, infrastructure, and operational controls for your hosting environment before going live.
+
+### GitHub and secret handling
+
+- Commit `.env.example` only as a template. Keep `.env`, production credentials, private keys, tokens, customer records, database dumps, and logs out of Git.
+- The repository `.gitignore` excludes `.env`, local virtual environments, dependency folders, and generated artifacts. Verify the staged file list before every push.
+- Do not put credentials in the README or in any `NEXT_PUBLIC_*` variable; Next.js embeds those values in browser-accessible output.
+- Use a deployment secret manager or protected CI/CD secrets for passwords and encryption keys. Rotate any credential that is accidentally published.
+
+### Before deploying outside localhost
+
+The Compose files provide a local/self-hosted starting point; they are not a complete managed production deployment. Before exposing the app publicly:
+
+1. Supply unique production secrets outside the repository and set a Super Admin password for a fresh database.
+2. Set `NEXT_PUBLIC_API_URL` to the browser-reachable HTTPS API URL at frontend build time.
+3. Update the API CORS allowlist in [`services/api/app/main.py`](services/api/app/main.py) from its localhost default to the exact trusted frontend origin.
+4. Put the web/API behind HTTPS and a configured reverse proxy or firewall. Keep PostgreSQL, Neo4j, Redis, Redpanda, and object storage private.
+5. Configure persistent backups, monitoring, log retention, and key-rotation procedures before handling real customer data.
+6. Apply migrations, bootstrap only intended accounts, then verify health, authorization boundaries, and restore procedures in the target environment.
+
+The `api` and `web` ports in `compose.prod.yml` are published on host interfaces by default; restrict network ingress or change the bindings for a local-only deployment.
 
 ---
 
@@ -377,6 +430,7 @@ By design, **Platform Super Admin** (`SUPER_ADMIN`) has `tenant_id = null` and m
 | `/audit` | Audit Trail | Immutable SHA-256 hash-chained ledger with live chain re-verification |
 | `/admin` | Tenant Admin | Tier 2: Team RBAC management, UBO threshold studio, API keys |
 | `/super-admin` | Super Admin | Tier 1: Provision tenants, quotas, data residency, regulatory presets |
+| `/super-admin/team` | Super Admin Team | Platform-level team management |
 | `/settings/profile` | Account & Security | View account details, rotate password, sign out (with Yes/No confirmation) |
 | `/login` | Sign In | Email, password & optional TOTP authentication |
 | `/auth/sso`, `/auth/mfa`, `/auth/reset`, `/auth/invite` | Auth Flows | SSO handshake, MFA challenge, password reset, team invite activation |
@@ -392,7 +446,7 @@ All API routers are mounted in [`services/api/app/main.py`](services/api/app/mai
 
 | Router File | Base Prefix | Responsibilities |
 | :--- | :--- | :--- |
-| [`health.py`](services/api/app/routers/health.py) | `/health`, `/ready` | Liveness & DB/Neo4j readiness probes |
+| [`health.py`](services/api/app/routers/health.py) | `/health` | API liveness & PostgreSQL connectivity |
 | [`auth.py`](services/api/app/routers/auth.py) | `/v1/auth` | JWT login, refresh, `/me`, password change, TOTP verification |
 | [`entities.py`](services/api/app/routers/entities.py) | `/v1/entities` | Corporate KYB intake, trigram search, entity list & profile |
 | [`graph.py`](services/api/app/routers/graph.py) | `/v1/graph` | Neo4j ownership graph & Leontief UBO resolution |
@@ -406,23 +460,34 @@ All API routers are mounted in [`services/api/app/main.py`](services/api/app/mai
 
 ## 🧪 Testing, Benchmarks & Verification
 
-### 1. Backend Pytest Suite (Phases 1–8 + Delta Consumer)
+### 1. Backend tests
+
+Run the bootstrap security regression tests:
+```powershell
+cd services/api
+.\.venv\Scripts\python.exe -m pytest tests\test_seed_bootstrap.py -q
+```
+
+The broader API tests may require PostgreSQL and other services. Run integration tests only against a disposable test database, never a production database:
 ```powershell
 cd services/api
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### 2. Latency & Concurrency Benchmark (<800ms p95 SLA)
+### 2. Latency & Concurrency Benchmark
 ```powershell
 cd services/api
 .\.venv\Scripts\python.exe tests/benchmark_p95.py
 ```
 
-### 3. Frontend TypeScript Check & Production Build
+### 3. Frontend type check and production build
 ```powershell
-cd apps/web
-npx tsc --noEmit && npx next build
+# Run from the repository root
+npm --workspace=apps/web run typecheck
+npm run build:web
 ```
+
+The GitHub Actions workflow runs the frontend type check/build and a targeted API security test. Check `.github/workflows/ci.yml` for the current CI scope; it is not a substitute for the full integration suite.
 
 ### 4. Verify Live Endpoints (PowerShell)
 ```powershell

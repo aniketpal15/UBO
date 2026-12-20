@@ -19,6 +19,9 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+.playwright-mcp/
+stitch_ubo_regtech_platform_master_suite/
+UBO_PRD.pdf
 
 # Logs & Scratch
 *.log
