@@ -18,7 +18,7 @@ router = APIRouter(prefix="/v1/admin", tags=["tenant-admin"])
 class TeamInviteRequest(BaseModel):
     email: str = Field(min_length=5, max_length=160)
     full_name: str = Field(min_length=2, max_length=120)
-    role: Literal["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR"]
+    role: Literal["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR", "VIEWER"]
     password: str = Field(min_length=10, max_length=128)
 
 

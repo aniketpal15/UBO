@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/context/AuthContext";
+import { SitePreloader } from "@/components/SitePreloader";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <SitePreloader />
           <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
       </body>

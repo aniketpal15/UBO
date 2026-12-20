@@ -50,7 +50,7 @@ export default function AuditPage() {
       }
     >
       {error && (
-        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+        <div className="mb-4 rounded-lg border border-red-700/35 bg-red-600/15 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
           {error}
         </div>
       )}
@@ -59,8 +59,8 @@ export default function AuditPage() {
         <div
           className={`mb-5 flex items-center gap-3 rounded-xl border px-5 py-4 text-xs ${
             verifyRes.chain_valid
-              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-              : "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+              ? "border-emerald-700/35 bg-emerald-600/15 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+              : "border-red-700/35 bg-red-600/15 text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
           }`}
         >
           {verifyRes.chain_valid ? (

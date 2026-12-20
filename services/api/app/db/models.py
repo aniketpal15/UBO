@@ -45,7 +45,7 @@ class User(Base):
     __tablename__ = "users"
     __table_args__ = (
         UniqueConstraint("tenant_id", "email", name="uq_users_tenant_email"),
-        CheckConstraint("role IN ('SUPER_ADMIN','TENANT_ADMIN','MLRO','ANALYST','AUDITOR','API_KEY')", name="ck_users_role"),
+        CheckConstraint("role IN ('SUPER_ADMIN','TENANT_ADMIN','MLRO','ANALYST','AUDITOR','VIEWER','API_KEY')", name="ck_users_role"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

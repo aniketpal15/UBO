@@ -29,12 +29,13 @@ import { useAuth } from "@/context/AuthContext";
 import { AuthMe, uboApi } from "@/lib/api";
 
 const TENANT_ROLES = ["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR"];
+const TENANT_READ_ROLES = ["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR", "VIEWER"];
 
 const NAV_ITEMS = [
-  { href: "/", label: "Command Center", icon: LayoutDashboard, roles: TENANT_ROLES },
-  { href: "/entities", label: "Entity Registry", icon: Building2, roles: TENANT_ROLES },
+  { href: "/", label: "Command Center", icon: LayoutDashboard, roles: TENANT_READ_ROLES },
+  { href: "/entities", label: "Entity Registry", icon: Building2, roles: TENANT_READ_ROLES },
   { href: "/entities/new", label: "New Verification", icon: PlusCircle, roles: TENANT_ROLES },
-  { href: "/cases", label: "EDD & Case Queue", icon: ClipboardCheck, roles: TENANT_ROLES },
+  { href: "/cases", label: "EDD & Case Queue", icon: ClipboardCheck, roles: TENANT_READ_ROLES },
   { href: "/dossiers", label: "Dossiers & Reports", icon: FileText, roles: TENANT_ROLES },
   { href: "/monitoring", label: "Delta Monitoring", icon: Activity, roles: TENANT_ROLES },
   { href: "/audit", label: "Audit Trail", icon: FileSearch, roles: TENANT_ROLES },
@@ -228,7 +229,11 @@ export function AppShell({
       )}
 
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--ubo-outline)] bg-[var(--ubo-glass-bg)] px-4 backdrop-blur-xl sm:gap-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--ubo-outline)] px-4 sm:gap-4 sm:px-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[var(--ubo-glass-bg)] backdrop-blur-xl"
+          />
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -292,7 +297,7 @@ export function AppShell({
               {accountOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-3 shadow-lg"
+                  className="absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-[#DCE0E5] bg-white/92 p-3 shadow-[0_20px_50px_rgba(15,17,20,0.16)] backdrop-blur-2xl dark:border-white/15 dark:bg-[#08090D]/88 dark:shadow-[0_24px_64px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.12)] dark:backdrop-blur-[48px]"
                 >
                   <div className="border-b border-[var(--ubo-outline)] pb-3">
                     <div className="truncate text-sm font-semibold text-[var(--ubo-on-surface)]">

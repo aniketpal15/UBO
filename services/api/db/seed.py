@@ -35,6 +35,7 @@ async def seed() -> None:
                 User(tenant_id=TENANT_A_ID, email="mlro@alpha.local", full_name="Alpha MLRO", password_hash=pw, role="MLRO", mfa_enabled=False),
                 User(tenant_id=TENANT_A_ID, email="analyst@alpha.local", full_name="Alpha Analyst", password_hash=pw, role="ANALYST", mfa_enabled=False),
                 User(tenant_id=TENANT_A_ID, email="auditor@alpha.local", full_name="Alpha Auditor", password_hash=pw, role="AUDITOR", mfa_enabled=False),
+                User(tenant_id=TENANT_A_ID, email="viewer@alpha.local", full_name="Alpha Viewer", password_hash=pw, role="VIEWER", mfa_enabled=False),
                 User(tenant_id=TENANT_B_ID, email="analyst@beta.local", full_name="Beta Analyst", password_hash=pw, role="ANALYST", mfa_enabled=False),
             ]
             session.add_all(users)

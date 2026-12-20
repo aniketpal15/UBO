@@ -150,6 +150,7 @@ export default function TenantAdminPage() {
                 <option value="ANALYST">ANALYST</option>
                 <option value="MLRO">MLRO</option>
                 <option value="AUDITOR">AUDITOR</option>
+                <option value="VIEWER">VIEWER</option>
                 <option value="TENANT_ADMIN">TENANT_ADMIN</option>
               </select>
               <input

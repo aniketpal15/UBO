@@ -32,6 +32,9 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
     "AUDITOR": {
         "entities:read", "cases:read", "audit:read", "audit:export", "dossier:export",
     },
+    "VIEWER": {
+        "entities:read", "cases:read",
+    },
     "API_KEY": {
         "entities:read", "entities:verify", "docs:upload", "monitoring:subscribe",
     },
