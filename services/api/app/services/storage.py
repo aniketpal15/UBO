@@ -56,7 +56,7 @@ def upload_entity_document(
     data: bytes,
     residency_region: str = "EU",
 ) -> tuple[str, str]:
-    """Upload document bytes to SeaweedFS S3 under tenant-isolated key and return (s3_key, sha256)."""
+    """Upload bytes to configured S3-compatible storage under a tenant-isolated key."""
     if content_type not in ALLOWED_MIME_TYPES:
         raise ValueError(f"Unsupported content_type: {content_type}")
     if len(data) == 0:

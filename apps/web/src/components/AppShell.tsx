@@ -40,7 +40,12 @@ const NAV_ITEMS = [
   { href: "/cases", label: "EDD & Case Queue", icon: ClipboardCheck, roles: TENANT_READ_ROLES },
   { href: "/dossiers", label: "Dossiers & Reports", icon: FileText, roles: TENANT_ROLES },
   { href: "/monitoring", label: "Delta Monitoring", icon: Activity, roles: TENANT_ROLES },
-  { href: "/audit", label: "Audit Trail", icon: FileSearch, roles: TENANT_ROLES },
+  {
+    href: "/audit",
+    label: "Audit Trail",
+    icon: FileSearch,
+    roles: ["TENANT_ADMIN", "MLRO", "AUDITOR"],
+  },
   { href: "/admin/team", label: "Admin: Team Members", icon: Users, roles: ["TENANT_ADMIN"] },
   { href: "/admin/rules", label: "Admin: Rules & Threshold", icon: Sliders, roles: ["TENANT_ADMIN"] },
   { href: "/admin/api-keys", label: "Admin: API Keys", icon: KeyRound, roles: ["TENANT_ADMIN"] },

@@ -7,9 +7,14 @@ from sqlalchemy import select
 
 from app.auth.rbac import AuthContext, require_permission
 from app.connectors.gleif import lookup_gleif
+from app.core.config import settings
 from app.db.models import Document, Entity, Tenant
 from app.db.session import tenant_session
-from app.services.extractor import CapTableExtraction, extract_cap_table
+from app.services.extractor import (
+    CapTableExtraction,
+    OcrUnavailableError,
+    extract_cap_table,
+)
 from app.services.kafka_producer import TOPIC_ENTITY_INGESTED, publish_event
 from app.services.normalization import find_fuzzy_entity_matches, normalize_entity_name
 from app.services.storage import upload_entity_document
@@ -229,7 +234,14 @@ async def upload_document(
     if auth.tenant_id is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
 
-    data = await file.read()
+    data = await file.read(settings.MAX_UPLOAD_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="UBO-2002: Empty file upload")
+    if len(data) > settings.MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"UBO-2002: File exceeds MAX_UPLOAD_BYTES ({settings.MAX_UPLOAD_BYTES})",
+        )
     content_type = file.content_type or "application/octet-stream"
 
     async with tenant_session(auth.tenant_id) as session:
@@ -243,6 +255,24 @@ async def upload_document(
         residency = tenant.residency_region if tenant else "EU"
 
         try:
+            extraction = extract_cap_table(
+                data=data,
+                content_type=content_type,
+                doc_type=doc_type,
+                entity_name=entity.legal_name,
+            )
+        except OcrUnavailableError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="UBO-2003: OCR is unavailable for this scanned PDF",
+            ) from exc
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"UBO-2002: {exc}",
+            ) from exc
+
+        try:
             s3_key, sha256 = upload_entity_document(
                 tenant_id=auth.tenant_id,
                 entity_id=entity.id,
@@ -254,13 +284,14 @@ async def upload_document(
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"UBO-2002: {exc}") from exc
 
-        extraction = extract_cap_table(
-            data=data,
-            content_type=content_type,
-            doc_type=doc_type,
-            entity_name=entity.legal_name,
-        )
-        ocr_status = "EXTRACTED" if extraction.holders else "OCR_COMPLETE"
+        if extraction.holders:
+            ocr_status = "EXTRACTED"
+        elif extraction.extractor_engine == "pymupdf_ocr":
+            ocr_status = "OCR_COMPLETE"
+        elif extraction.raw_char_count:
+            ocr_status = "TEXT_EXTRACTED_NO_HOLDERS"
+        else:
+            ocr_status = "NO_TEXT_EXTRACTED"
 
         doc = Document(
             id=uuid4(),

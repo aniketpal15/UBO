@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.services.kafka_producer import producer_options
 
 
 def _settings_values() -> dict[str, object]:
@@ -49,3 +50,32 @@ def test_settings_accept_provider_passwords_and_exact_cors_origins():
 def test_settings_reject_unsafe_cors_origins(origin: str):
     with pytest.raises(ValidationError, match="CORS_ORIGINS"):
         Settings(_env_file=None, **_settings_values(), CORS_ORIGINS=[origin])
+
+
+def test_sasl_ssl_kafka_producer_uses_tls_and_configured_credentials():
+    settings = Settings(
+        _env_file=None,
+        **_settings_values(),
+        KAFKA_BOOTSTRAP_SERVERS="broker.example:9093",
+        KAFKA_SECURITY_PROTOCOL="SASL_SSL",
+        KAFKA_SASL_MECHANISM="SCRAM-SHA-512",
+        KAFKA_SASL_USERNAME="broker-user",
+        KAFKA_SASL_PASSWORD="broker-password",
+    )
+
+    options = producer_options(settings)
+
+    assert options["security_protocol"] == "SASL_SSL"
+    assert options["sasl_mechanism"] == "SCRAM-SHA-512"
+    assert options["sasl_plain_username"] == "broker-user"
+    assert options["sasl_plain_password"] == "broker-password"
+    assert options["ssl_context"] is not None
+
+
+def test_settings_reject_sasl_protocol_without_credentials():
+    with pytest.raises(ValidationError, match="KAFKA_SASL_MECHANISM"):
+        Settings(
+            _env_file=None,
+            **_settings_values(),
+            KAFKA_SECURITY_PROTOCOL="SASL_SSL",
+        )

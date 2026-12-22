@@ -196,8 +196,8 @@ export default function NewEntityVerificationPage() {
           <div className="text-sm font-semibold">Intake &amp; Extraction Results</div>
           {!verifyResult ? (
             <p className="text-xs text-[var(--ubo-on-surface-variant)]">
-              Submit an entity on the left to execute PostgreSQL trigram entity resolution,
-              GLEIF LEI lookup, Neo4j node provisioning, and optional PDF shareholder OCR extraction.
+              Submit an entity on the left to execute               PostgreSQL trigram entity resolution,
+              GLEIF LEI lookup, Neo4j node provisioning, and optional PDF text/OCR extraction.
             </p>
           ) : (
             <div className="space-y-4">
@@ -242,22 +242,27 @@ export default function NewEntityVerificationPage() {
               {docResult && (
                 <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface)] p-3 text-xs">
                   <div className="font-semibold">
-                    Document Ingested ({docResult.ocr_status})
+                    Document Processed ({docResult.ocr_status})
                   </div>
                   <div className="mt-1 font-mono text-[11px] text-[var(--ubo-on-surface-variant)]">
                     S3: {docResult.s3_object_key} · SHA-256: {docResult.sha256_checksum.slice(0, 16)}…
                   </div>
-                  {docResult.extraction?.shareholders &&
-                    docResult.extraction.shareholders.length > 0 && (
+                  {docResult.extraction?.holders &&
+                    docResult.extraction.holders.length > 0 && (
                       <ul className="mt-2 space-y-1">
-                        {docResult.extraction.shareholders.map((s, idx) => (
+                        {docResult.extraction.holders.map((holder, idx) => (
                           <li key={idx} className="flex justify-between">
-                            <span>{s.name}</span>
-                            <span className="font-mono">{s.ownership_pct}%</span>
+                            <span>{holder.holder_name}</span>
+                            <span className="font-mono">{holder.ownership_pct}%</span>
                           </li>
                         ))}
                       </ul>
                     )}
+                  {docResult.extraction?.extractor_engine && (
+                    <div className="mt-2 text-[11px] text-[var(--ubo-on-surface-variant)]">
+                      Extractor: {docResult.extraction.extractor_engine}
+                    </div>
+                  )}
                 </div>
               )}
 

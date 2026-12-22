@@ -167,7 +167,7 @@ export default function EntityDetailPage() {
           <section className="rounded-xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-5">
             <h2 className="text-sm font-semibold">Cap-Table &amp; Registry Document Upload</h2>
             <p className="mt-1 text-xs text-[var(--ubo-on-surface-variant)]">
-              Uploads to SeaweedFS S3 with SHA-256 sealing and PyMuPDF shareholder extraction.
+              Uploads to configured S3-compatible storage with SHA-256 sealing and PDF text/OCR extraction.
             </p>
 
             <form onSubmit={handleUpload} className="mt-4 space-y-3.5">
@@ -205,14 +205,14 @@ export default function EntityDetailPage() {
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ubo-primary)] px-4 py-2 text-xs font-medium text-[var(--ubo-on-primary)] disabled:opacity-60"
               >
                 <Upload className="h-3.5 w-3.5" />
-                {uploading ? "Uploading & extracting…" : "Upload to S3 & Extract"}
+                {uploading ? "Uploading & extracting…" : "Upload & Extract"}
               </button>
             </form>
 
             {uploadResult && (
               <div className="mt-4 rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3 text-xs">
                 <div className="font-semibold">
-                  OCR Status: {uploadResult.ocr_status}
+                  Extraction Status: {uploadResult.ocr_status}
                 </div>
                 <div className="font-mono-tabular mt-1 truncate text-[11px] text-[var(--ubo-on-surface-variant)]">
                   S3: {uploadResult.s3_object_key}
@@ -220,6 +220,22 @@ export default function EntityDetailPage() {
                 <div className="font-mono-tabular truncate text-[11px] text-[var(--ubo-on-surface-variant)]">
                   SHA-256: {uploadResult.sha256_checksum}
                 </div>
+                {uploadResult.extraction?.extractor_engine && (
+                  <div className="mt-2">
+                    Extractor: {uploadResult.extraction.extractor_engine}
+                  </div>
+                )}
+                {uploadResult.extraction?.holders &&
+                  uploadResult.extraction.holders.length > 0 && (
+                    <ul className="mt-2 space-y-1">
+                      {uploadResult.extraction.holders.map((holder, index) => (
+                        <li key={index} className="flex justify-between">
+                          <span>{holder.holder_name}</span>
+                          <span>{holder.ownership_pct}%</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
               </div>
             )}
           </section>

@@ -227,12 +227,20 @@ Key variables defined in `.env.example`:
 | :--- | :--- | :--- |
 | **PostgreSQL** | `DATABASE_URL`, `DATABASE_ADMIN_URL` | Asyncpg connection strings (app RLS vs admin migrations) |
 | **Neo4j** | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` | Bolt connection to Neo4j 5.x |
-| **Streaming & Cache** | `KAFKA_BOOTSTRAP_SERVERS`, `REDIS_URL` | Redpanda broker & Redis cache |
-| **Object Storage** | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_EU`, `S3_BUCKET_US`, `S3_BUCKET_UK` | SeaweedFS S3 buckets by data residency |
+| **Streaming & Cache** | `KAFKA_BOOTSTRAP_SERVERS`, `KAFKA_SECURITY_PROTOCOL`, `KAFKA_SASL_MECHANISM`, `KAFKA_SASL_USERNAME`, `KAFKA_SASL_PASSWORD`, `REDIS_URL` | Kafka/Redpanda transport and optional SASL authentication, plus Redis |
+| **Object Storage** | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_EU`, `S3_BUCKET_US`, `S3_BUCKET_UK` | S3-compatible buckets by data residency |
 | **Auth & Crypto** | `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS`, `PII_ENCRYPTION_KEY_B64` | JWT signing + base64 32-byte AES-256-GCM key |
 | **Data Connectors** | `GLEIF_API_BASE`, `GLEIF_ALLOW_LIVE` | GLEIF live lookup is optional; deterministic fallback is available |
 | **LLM (Optional)** | `LLM_PROVIDER`, `GEMINI_API_KEY`, `OPENAI_API_KEY` | Optional AI extraction enrichment |
 | **Frontend** | `NEXT_PUBLIC_API_URL` | Public API URL embedded at build time (default: `http://localhost:8000`; not a secret) |
+
+---
+
+### Hosted Kafka, OCR, and MFA
+
+- For a managed Kafka/Redpanda broker, set its bootstrap address and matching security protocol on the API service. Prefer `SASL_SSL` when the provider supplies SASL credentials; set the matching mechanism and credentials as private Render environment variables. Do not put credentials in the repository or `NEXT_PUBLIC_*` variables. If Kafka is not provisioned, document uploads remain available, but event publishing reports `false`.
+- The API Docker image installs Tesseract English OCR data. Rebuild and redeploy the API image after changing the OCR runtime.
+- Users can enroll in TOTP MFA from **My Account** after signing in. The authenticator secret is encrypted at rest; users must save it in their authenticator and confirm a current code before MFA is enabled.
 
 ---
 

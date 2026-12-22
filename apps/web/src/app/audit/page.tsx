@@ -18,6 +18,7 @@ export default function AuditPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       const [rows, v] = await Promise.all([
         uboApi.listAuditLogs(50),
@@ -114,7 +115,7 @@ export default function AuditPage() {
                   </td>
                 </tr>
               ))}
-              {logs.length === 0 && (
+              {logs.length === 0 && !error && (
                 <tr>
                   <td colSpan={5} className="p-8 text-center text-[var(--ubo-on-surface-variant)]">
                     No audit entries recorded yet.

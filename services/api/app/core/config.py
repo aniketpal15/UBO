@@ -1,7 +1,9 @@
 import base64
 import binascii
 from pathlib import Path
+from typing import Literal
 from urllib.parse import unquote, urlsplit
+
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -33,6 +35,12 @@ class Settings(BaseSettings):
     NEO4J_PASSWORD: str = Field(min_length=16)
     REDIS_URL: str = "redis://localhost:6379/0"
     KAFKA_BOOTSTRAP_SERVERS: str = "localhost:19092"
+    KAFKA_SECURITY_PROTOCOL: Literal[
+        "PLAINTEXT", "SSL", "SASL_PLAINTEXT", "SASL_SSL"
+    ] = "PLAINTEXT"
+    KAFKA_SASL_MECHANISM: str = ""
+    KAFKA_SASL_USERNAME: str = ""
+    KAFKA_SASL_PASSWORD: str = ""
     JWT_SECRET_KEY: str = Field(min_length=32)
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
@@ -134,6 +142,38 @@ class Settings(BaseSettings):
         for name, url, expected_password in urls:
             if unquote(urlsplit(url).password or "") != expected_password:
                 raise ValueError(f"{name} must use its matching PostgreSQL password")
+        return self
+
+    @model_validator(mode="after")
+    def kafka_sasl_requires_credentials(self) -> "Settings":
+        if self.KAFKA_SECURITY_PROTOCOL.startswith("SASL_"):
+            if not all(
+                (
+                    self.KAFKA_SASL_MECHANISM,
+                    self.KAFKA_SASL_USERNAME,
+                    self.KAFKA_SASL_PASSWORD,
+                )
+            ):
+                raise ValueError(
+                    "KAFKA_SASL_MECHANISM, KAFKA_SASL_USERNAME, and "
+                    "KAFKA_SASL_PASSWORD are required for SASL Kafka protocols"
+                )
+            if self.KAFKA_SASL_MECHANISM not in {
+                "PLAIN",
+                "SCRAM-SHA-256",
+                "SCRAM-SHA-512",
+            }:
+                raise ValueError("Unsupported KAFKA_SASL_MECHANISM")
+        elif any(
+            (
+                self.KAFKA_SASL_MECHANISM,
+                self.KAFKA_SASL_USERNAME,
+                self.KAFKA_SASL_PASSWORD,
+            )
+        ):
+            raise ValueError(
+                "Kafka SASL credentials can only be set with a SASL security protocol"
+            )
         return self
 
 

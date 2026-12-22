@@ -22,6 +22,11 @@ export interface AuthMe {
   last_login_at?: string | null;
 }
 
+export interface MfaSetupResponse {
+  secret: string;
+  provisioning_uri: string;
+}
+
 export interface EntityItem {
   id: string;
   tenant_id: string;
@@ -70,11 +75,18 @@ export interface DocumentUploadResponse {
   ocr_status: string;
   extraction?: {
     entity_name?: string;
-    shareholders?: Array<{
-      name: string;
+    doc_type?: string;
+    extractor_engine?: string;
+    holders?: Array<{
+      holder_name: string;
+      holder_type: "NATURAL_PERSON" | "LEGAL_ENTITY";
       ownership_pct: number;
-      entity_type?: string;
+      voting_pct: number | null;
+      jurisdiction_code: string | null;
+      confidence: number;
     }>;
+    min_confidence?: number;
+    raw_char_count?: number;
   } | null;
 }
 
@@ -376,7 +388,7 @@ export async function apiFetch<T>(
 }
 
 export const uboApi = {
-  login: async (email: string, password: string, totp_code = "000000") => {
+  login: async (email: string, password: string, totp_code = "") => {
     const data = await apiFetch<AuthSession>(
       "/v1/auth/login",
       {
@@ -405,6 +417,24 @@ export const uboApi = {
     apiFetch<{ status: string }>("/v1/auth/change-password", {
       method: "POST",
       body: JSON.stringify({ current_password, new_password }),
+    }),
+
+  startMfaSetup: (current_password: string) =>
+    apiFetch<MfaSetupResponse>("/v1/auth/mfa/setup", {
+      method: "POST",
+      body: JSON.stringify({ current_password }),
+    }),
+
+  confirmMfaSetup: (code: string) =>
+    apiFetch<{ mfa_enabled: boolean }>("/v1/auth/mfa/confirm", {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    }),
+
+  disableMfa: (current_password: string, code: string) =>
+    apiFetch<{ status: string }>("/v1/auth/mfa/disable", {
+      method: "POST",
+      body: JSON.stringify({ current_password, code }),
     }),
 
   listEntities: (limit = 100) =>

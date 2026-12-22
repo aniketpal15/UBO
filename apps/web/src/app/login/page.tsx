@@ -20,7 +20,7 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await login(email.trim(), password, totpCode.trim() || "000000");
+      await login(email.trim(), password, totpCode.trim());
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.code ? `${err.code}: ${err.message}` : err.message);
@@ -100,7 +100,7 @@ export default function LoginPage() {
               htmlFor="totp"
               className="block text-xs font-medium text-[var(--ubo-on-surface-variant)]"
             >
-              MFA TOTP code (if enabled)
+              Authenticator code (only if MFA is enabled)
             </label>
             <input
               id="totp"
