@@ -18,8 +18,9 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str
     DATABASE_ADMIN_URL: str
-    POSTGRES_ADMIN_PASSWORD: str = Field(pattern=r"^[a-f0-9]{64}$")
-    POSTGRES_APP_PASSWORD: str = Field(pattern=r"^[a-f0-9]{64}$")
+    POSTGRES_ADMIN_PASSWORD: str = Field(min_length=16)
+    POSTGRES_APP_PASSWORD: str = Field(min_length=16)
+    CORS_ORIGINS: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     SEED_DEFAULT_PASSWORD: str = ""
     BOOTSTRAP_SUPER_ADMIN_EMAIL: str = ""
     BOOTSTRAP_SUPER_ADMIN_PASSWORD: str = ""
@@ -80,6 +81,35 @@ class Settings(BaseSettings):
         if value.startswith("replace_"):
             raise ValueError("Replace development credentials with private values before starting")
         return value
+
+    @field_validator("POSTGRES_ADMIN_PASSWORD", "POSTGRES_APP_PASSWORD")
+    @classmethod
+    def reject_unreplaced_database_passwords(cls, value: str) -> str:
+        if value.startswith("replace_"):
+            raise ValueError("Replace development database passwords with private values before starting")
+        return value
+
+    @field_validator("CORS_ORIGINS")
+    @classmethod
+    def validate_cors_origins(cls, origins: list[str]) -> list[str]:
+        normalized: list[str] = []
+        for origin in origins:
+            parsed = urlsplit(origin.strip())
+            if (
+                "*" in origin
+                or parsed.scheme not in {"http", "https"}
+                or not parsed.netloc
+                or parsed.username is not None
+                or parsed.password is not None
+                or parsed.path not in {"", "/"}
+                or parsed.query
+                or parsed.fragment
+            ):
+                raise ValueError("CORS_ORIGINS must contain exact HTTP or HTTPS origins, not wildcards")
+            normalized.append(f"{parsed.scheme}://{parsed.netloc}")
+        if not normalized:
+            raise ValueError("CORS_ORIGINS must contain at least one trusted origin")
+        return list(dict.fromkeys(normalized))
 
     @field_validator("SEED_DEFAULT_PASSWORD")
     @classmethod

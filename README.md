@@ -404,11 +404,25 @@ These are application security controls, not a guarantee that every deployment i
 The Compose files provide a local/self-hosted starting point; they are not a complete managed production deployment. Before exposing the app publicly:
 
 1. Supply unique production secrets outside the repository and set a Super Admin password for a fresh database.
-2. Set `NEXT_PUBLIC_API_URL` to the browser-reachable HTTPS API URL at frontend build time.
-3. Update the API CORS allowlist in [`services/api/app/main.py`](services/api/app/main.py) from its localhost default to the exact trusted frontend origin.
-4. Put the web/API behind HTTPS and a configured reverse proxy or firewall. Keep PostgreSQL, Neo4j, Redis, Redpanda, and object storage private.
+2. Set `CORS_ORIGINS` to a JSON array of exact trusted frontend origins, for example `["https://ubo-demo.vercel.app"]`. Wildcard origins are rejected.
+3. Set `NEXT_PUBLIC_API_URL` to the browser-reachable HTTPS API URL at frontend build time. This value is public and must not contain credentials.
+4. Put the web/API behind HTTPS. Keep PostgreSQL, Neo4j, Redis, Kafka, and object storage private.
 5. Configure persistent backups, monitoring, log retention, and key-rotation procedures before handling real customer data.
 6. Apply migrations, bootstrap only intended accounts, then verify health, authorization boundaries, and restore procedures in the target environment.
+
+### Vercel frontend and Render API demo
+
+The API Docker image listens on Render's `PORT` value and falls back to port `8000` for local use. Configure the Render health check to use `/health`.
+
+For Vercel, import the repository as a Next.js project with `apps/web` as its root directory. Set the production environment variable `NEXT_PUBLIC_API_URL` to the Render API's HTTPS URL, then deploy. Because the frontend reads this variable at build time, redeploy after changing it. Add the deployed Vercel origin to `CORS_ORIGINS`; do not use a wildcard to permit preview deployments.
+
+For Render, create a Docker web service using `services/api` as its root directory and `Dockerfile` as its Dockerfile. Configure the backend environment variables through Render's dashboard. At minimum, the service needs PostgreSQL connection URLs and matching passwords, `JWT_SECRET_KEY`, `PII_ENCRYPTION_KEY_B64`, Neo4j credentials, and S3-compatible storage credentials. Configure reachable Redis and Kafka endpoints when using features that depend on them; the localhost defaults in `.env.example` are only for local development.
+
+The managed PostgreSQL provider must be provisioned with **separate** migration/admin and application credentials. The app password must belong to a non-privileged `ubo_app` role so tenant row-level security is effective. Both configured DB passwords must be at least 16 characters, and each URL password must match its corresponding password setting. The Docker-only script at [`infra/docker/postgres/01_init.sql`](infra/docker/postgres/01_init.sql) is not automatically run by Render. Confirm the managed database permits creating the required role and grants; if it does not, adapt and test the database setup before deployment. Do not point both URLs at an unrestricted database owner.
+
+After provisioning database roles and configuring the Render service, run `alembic upgrade head` and then `python db/seed.py` once from the API service environment. Set the bootstrap Super Admin email/password and tenant name/slug for that initial run. Only set the Tenant Admin bootstrap credentials if that account should also be created. Remove bootstrap password values after successful initialization; do not run the optional real-data ingestor as a database initializer.
+
+Use synthetic or explicitly approved data for a demo. A successful cloud build does not by itself verify data residency, database grants, backups, tenant isolation, or production readiness.
 
 The `api` and `web` ports in `compose.prod.yml` are published on host interfaces by default; restrict network ingress or change the bindings for a local-only deployment.
 

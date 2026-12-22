@@ -43,3 +43,27 @@ async def test_security_headers_present():
 
         v1_resp = await client.get("/v1/auth/me")
         assert v1_resp.headers.get("Cache-Control") == "no-store"
+
+
+@pytest.mark.asyncio
+async def test_cors_allows_configured_origin_only():
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        allowed = await client.options(
+            "/health",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        denied = await client.options(
+            "/health",
+            headers={
+                "Origin": "https://untrusted.example",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+
+    assert allowed.headers.get("Access-Control-Allow-Origin") == "http://localhost:3000"
+    assert "Access-Control-Allow-Origin" not in denied.headers
