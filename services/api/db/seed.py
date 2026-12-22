@@ -2,7 +2,7 @@ import asyncio
 import re
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.auth.security import hash_password
@@ -65,6 +65,7 @@ async def seed() -> None:
 
     try:
         async with session_factory() as session, session.begin():
+            await session.execute(text("SELECT set_config('app.is_super_admin', 'true', true)"))
             tenant = (
                 await session.execute(select(Tenant).where(Tenant.slug == tenant_slug))
             ).scalar_one_or_none()
@@ -74,6 +75,11 @@ async def seed() -> None:
                 await session.flush()
             elif tenant.name != tenant_name:
                 raise RuntimeError("Configured tenant name does not match the existing tenant slug")
+
+            await session.execute(
+                text("SELECT set_config('app.current_tenant_id', :tid, true)"),
+                {"tid": str(tenant.id)},
+            )
 
             super_admin = await _find_user(session, super_admin_email)
             if super_admin is None:
