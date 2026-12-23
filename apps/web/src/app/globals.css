@@ -82,21 +82,21 @@ button:disabled {
 
 /* Landing page light palette: keep the shared application theme unchanged. */
 :root:not(.dark) .landing-page {
-  --ubo-primary: #2563EB;
+  --ubo-primary: #4338CA;
   --ubo-on-primary: #FFFFFF;
-  --ubo-primary-container: #E8F0FF;
-  --ubo-on-primary-container: #173B8F;
-  --ubo-surface: #F7FAFF;
-  --ubo-on-surface: #172033;
+  --ubo-primary-container: #EDE9FE;
+  --ubo-on-primary-container: #312E81;
+  --ubo-surface: #FAF9FF;
+  --ubo-on-surface: #1E1B4B;
   --ubo-surface-container: #FFFFFF;
-  --ubo-surface-container-low: #F0F5FC;
-  --ubo-on-surface-variant: #60708A;
-  --ubo-outline: #D9E3F1;
-  --ubo-trust: #7C3AED;
+  --ubo-surface-container-low: #F5F3FF;
+  --ubo-on-surface-variant: #655F7D;
+  --ubo-outline: #E5E0F5;
+  --ubo-trust: #6D28D9;
   --ubo-accent-lime: #F59E0B;
-  --ubo-accent-lavender: #C4B5FD;
+  --ubo-accent-lavender: #A78BFA;
   --ubo-glass-bg: rgba(255, 255, 255, 0.82);
-  --ubo-card-shadow: 0 12px 34px rgba(37, 99, 235, 0.08), 0 2px 8px rgba(23, 32, 51, 0.04);
+  --ubo-card-shadow: 0 14px 36px rgba(67, 56, 202, 0.12), 0 2px 8px rgba(30, 27, 75, 0.05);
 }
 
 body {

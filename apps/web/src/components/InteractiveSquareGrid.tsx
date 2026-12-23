@@ -133,7 +133,7 @@ export function InteractiveSquareGrid({
             if (intensity > 0.35) {
               ctx.fillStyle = isDark
                 ? `rgba(212, 242, 83, ${(0.16 * intensity).toFixed(3)})`
-                : `rgba(124, 116, 230, ${(0.16 * intensity).toFixed(3)})`;
+                : `rgba(109, 40, 217, ${(0.18 * intensity).toFixed(3)})`;
               drawRoundedSquare(ctx, cx, liftedY, size + 6 * intensity, 2);
             }
 
@@ -146,17 +146,17 @@ export function InteractiveSquareGrid({
               const a = 0.08 + 0.84 * intensity;
               ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
             } else {
-              // Interpolate dim slate -> Neo-Bento Trust Indigo (#7C74E6)
-              const r = Math.round(15 + (124 - 15) * intensity);
-              const g = Math.round(17 + (116 - 17) * intensity);
-              const b = Math.round(20 + (230 - 20) * intensity);
+              // Interpolate deep indigo -> violet (#6D28D9)
+              const r = Math.round(30 + (109 - 30) * intensity);
+              const g = Math.round(27 + (40 - 27) * intensity);
+              const b = Math.round(75 + (217 - 75) * intensity);
               const a = 0.09 + 0.72 * intensity;
               ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
             }
             drawRoundedSquare(ctx, cx, liftedY, size, 1.25);
           } else {
             // Resting subtle square
-            ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 17, 20, 0.085)";
+            ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(30, 27, 75, 0.085)";
             drawRoundedSquare(ctx, cx, cy, baseSize, 1);
           }
         }
