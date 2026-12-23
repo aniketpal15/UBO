@@ -23,7 +23,7 @@ export default function ForbiddenPage() {
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link
-            href="/"
+            href="/dashboard"
             className="rounded-lg bg-[var(--ubo-primary)] px-4 py-2 text-xs font-medium text-[var(--ubo-on-primary)]"
           >
             Return to Command Center

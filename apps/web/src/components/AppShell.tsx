@@ -34,7 +34,7 @@ const TENANT_ROLES = ["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR"];
 const TENANT_READ_ROLES = ["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR", "VIEWER"];
 
 const NAV_ITEMS = [
-  { href: "/", label: "Command Center", icon: LayoutDashboard, roles: TENANT_READ_ROLES },
+  { href: "/dashboard", label: "Command Center", icon: LayoutDashboard, roles: TENANT_READ_ROLES },
   { href: "/entities", label: "Entity Registry", icon: Building2, roles: TENANT_READ_ROLES },
   { href: "/entities/new", label: "New Verification", icon: PlusCircle, roles: TENANT_ROLES },
   { href: "/cases", label: "EDD & Case Queue", icon: ClipboardCheck, roles: TENANT_READ_ROLES },

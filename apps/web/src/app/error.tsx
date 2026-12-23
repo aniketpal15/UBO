@@ -32,7 +32,7 @@ export default function GlobalErrorPage({
             Retry View
           </button>
           <Link
-            href="/"
+            href="/dashboard"
             className="rounded-lg border border-[var(--ubo-outline)] px-4 py-2 text-xs font-medium"
           >
             Command Center

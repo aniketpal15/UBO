@@ -162,7 +162,7 @@ export default function LandingPage() {
   const dashboardHref =
     session?.role === "SUPER_ADMIN" || session?.role === "PLATFORM_SUPER_ADMIN"
       ? "/super-admin"
-      : "/app/dashboard";
+      : "/dashboard";
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">

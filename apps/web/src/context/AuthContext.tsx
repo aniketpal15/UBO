@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (email: string, password: string, totpCode = "") => {
       const next = await uboApi.login(email, password, totpCode);
       setSession(next);
-      router.push(ROLE_HOME_ROUTES[next.role] ?? "/");
+      router.push(ROLE_HOME_ROUTES[next.role] ?? "/dashboard");
     },
     [router]
   );
