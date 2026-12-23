@@ -34,17 +34,22 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--ubo-surface)] px-4 py-12">
+    <div className="relative isolate flex min-h-screen flex-col items-center justify-center bg-[var(--ubo-surface)] px-4 py-12">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:hidden">
+        <div className="absolute -left-20 top-[12%] h-[300px] w-[300px] rounded-full bg-[#818CF8]/[0.16] blur-[105px]" />
+        <div className="absolute right-[6%] bottom-[12%] h-[280px] w-[280px] rounded-full bg-[#C084FC]/[0.13] blur-[105px]" />
+      </div>
+
       <button
         type="button"
         aria-label="Toggle color theme"
         onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-        className="fixed right-5 top-5 flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] text-[var(--ubo-on-surface-variant)]"
+        className="fixed right-5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] text-[var(--ubo-on-surface-variant)]"
       >
         {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       </button>
 
-      <div className="w-full max-w-md rounded-xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-7 shadow-sm">
+      <div className="relative z-10 w-full max-w-md rounded-xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-7 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--ubo-primary)] text-[var(--ubo-on-primary)]">
             <ShieldCheck className="h-5 w-5" />

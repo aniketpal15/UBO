@@ -18,8 +18,14 @@ export function PublicShell({
   useEffect(() => setMounted(true), []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
-      <header className="border-b border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)]">
+    <div className="relative isolate flex min-h-screen flex-col bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:hidden">
+        <div className="absolute -left-20 top-[10%] h-[320px] w-[320px] rounded-full bg-[#818CF8]/[0.16] blur-[105px]" />
+        <div className="absolute right-[8%] top-[24%] h-[300px] w-[300px] rounded-full bg-[#C084FC]/[0.13] blur-[110px]" />
+        <div className="absolute left-[34%] bottom-[4%] h-[260px] w-[260px] rounded-full bg-[#A78BFA]/[0.10] blur-[100px]" />
+      </div>
+
+      <header className="relative z-10 border-b border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/welcome" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ubo-primary)] text-[var(--ubo-on-primary)]">
@@ -69,16 +75,16 @@ export function PublicShell({
       </header>
 
       <main
-        className={
+        className={`relative z-10 ${
           centered
             ? "mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 py-10 sm:px-6"
             : "mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6"
-        }
+        }`}
       >
         {children}
       </main>
 
-      <footer className="border-t border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] py-5 text-xs text-[var(--ubo-on-surface-variant)]">
+      <footer className="relative z-10 border-t border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] py-5 text-xs text-[var(--ubo-on-surface-variant)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
           <span>UBO RegTech Platform · FATF Rec. 24/25 · EU AMLD6 · FinCEN CDD</span>
           <div className="flex items-center gap-4">

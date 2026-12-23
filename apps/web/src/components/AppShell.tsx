@@ -191,7 +191,14 @@ export function AppShell({
     });
 
   return (
-    <div className="relative flex min-h-screen overflow-x-clip bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
+    <div className="relative isolate flex min-h-screen overflow-x-clip bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:hidden">
+        <div className="absolute -left-20 top-[8%] h-[360px] w-[360px] rounded-full bg-[#818CF8]/[0.18] blur-[110px]" />
+        <div className="absolute left-[28%] bottom-[5%] h-[280px] w-[280px] rounded-full bg-[#C084FC]/[0.12] blur-[105px]" />
+        <div className="absolute right-[6%] top-[10%] h-[340px] w-[340px] rounded-full bg-[#A78BFA]/[0.15] blur-[120px]" />
+        <div className="absolute right-[24%] bottom-[12%] h-[260px] w-[260px] rounded-full bg-[#6366F1]/[0.10] blur-[100px]" />
+      </div>
+
       {/* Luminous blurry ambient lighting in dark mode so glassy tabs & cards visibly refract light */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden dark:block">
         <div className="absolute -left-16 top-[12%] h-[320px] w-[320px] rounded-full bg-[#A5A1FF]/[0.24] blur-[95px]" />
