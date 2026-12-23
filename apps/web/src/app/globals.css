@@ -100,11 +100,67 @@ button:disabled {
 }
 
 body {
+  isolation: isolate;
+  position: relative;
   background-color: var(--ubo-surface);
   color: var(--ubo-on-surface);
   font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Soft light-theme ambient bulbs behind every page; dark mode has no added layer. */
+:root:not(.dark) body::before,
+:root:not(.dark) body::after {
+  border-radius: 9999px;
+  content: "";
+  filter: blur(72px);
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+:root:not(.dark) body::before {
+  background: rgba(129, 140, 248, 0.18);
+  height: 34rem;
+  left: -12rem;
+  top: -11rem;
+  width: 34rem;
+}
+
+:root:not(.dark) body::after {
+  background: rgba(192, 132, 252, 0.14);
+  height: 30rem;
+  right: -10rem;
+  top: 30%;
+  width: 30rem;
+}
+
+/* The landing root has an opaque surface, so give it its own subtle light bloom. */
+:root:not(.dark) .landing-page::before,
+:root:not(.dark) .landing-page::after {
+  border-radius: 9999px;
+  content: "";
+  filter: blur(96px);
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+:root:not(.dark) .landing-page::before {
+  background: rgba(99, 102, 241, 0.16);
+  height: 26rem;
+  left: -8rem;
+  top: 8rem;
+  width: 26rem;
+}
+
+:root:not(.dark) .landing-page::after {
+  background: rgba(168, 85, 247, 0.13);
+  height: 30rem;
+  right: -8rem;
+  top: 42%;
+  width: 30rem;
 }
 
 h1, h2, h3, h4 {
