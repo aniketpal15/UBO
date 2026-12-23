@@ -169,7 +169,7 @@ async def list_team(auth: AuthContext = Depends(require_permission("team:manage"
                 select(User, creator, deactivator)
                 .outerjoin(creator, User.created_by == creator.id)
                 .outerjoin(deactivator, User.deactivated_by == deactivator.id)
-                .where(User.role != "API_KEY")
+                .where(User.role != "API_KEY", User.status.in_(("ACTIVE", "SUSPENDED")))
                 .order_by(User.email.asc())
             )
         ).all()
@@ -503,3 +503,108 @@ async def revoke_api_key(
             payload={"label": api_user.full_name},
         )
         return {"id": str(key_id), "is_active": False}
+
+
+def _onboarding_request_out(user: User, tenant_name: str | None = None, tenant_slug: str | None = None) -> dict:
+    return {
+        "id": str(user.id),
+        "email": user.email,
+        "full_name": user.full_name,
+        "requested_role": user.role,
+        "status": user.status,
+        "note": user.onboarding_note,
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+        "tenant_id": str(user.tenant_id) if user.tenant_id else None,
+        "tenant_name": tenant_name,
+        "tenant_slug": tenant_slug,
+    }
+
+
+@router.get("/onboarding-requests")
+async def list_onboarding_requests(
+    auth: AuthContext = Depends(require_permission("team:manage")),
+):
+    if auth.tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+    async with tenant_session(auth.tenant_id) as session:
+        rows = (
+            await session.execute(
+                select(User)
+                .where(
+                    User.tenant_id == auth.tenant_id,
+                    User.status == "PENDING_APPROVAL",
+                )
+                .order_by(User.created_at.desc())
+            )
+        ).scalars().all()
+        return [_onboarding_request_out(u) for u in rows]
+
+
+@router.post("/onboarding-requests/{user_id}/approve")
+async def approve_onboarding_request(
+    user_id: UUID,
+    auth: AuthContext = Depends(require_permission("team:manage")),
+):
+    if auth.tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+    async with tenant_session(auth.tenant_id) as session:
+        member = (
+            await session.execute(
+                select(User)
+                .where(User.id == user_id, User.tenant_id == auth.tenant_id)
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding request not found")
+        if member.role in ("SUPER_ADMIN", "TENANT_ADMIN"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot approve privileged role via onboarding")
+        member.status = "ACTIVE"
+        member.is_active = True
+        member.approved_by = auth.user_id
+        member.approved_at = datetime.now(timezone.utc)
+        await session.flush()
+        await append_audit_log(
+            session,
+            tenant_id=auth.tenant_id,
+            actor_id=auth.user_id,
+            action="USER_ONBOARDING_APPROVED",
+            target_type="USER",
+            target_id=member.id,
+            payload={"email": member.email, "role": member.role},
+        )
+        return _onboarding_request_out(member)
+
+
+@router.post("/onboarding-requests/{user_id}/reject")
+async def reject_onboarding_request(
+    user_id: UUID,
+    auth: AuthContext = Depends(require_permission("team:manage")),
+):
+    if auth.tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
+    async with tenant_session(auth.tenant_id) as session:
+        member = (
+            await session.execute(
+                select(User)
+                .where(User.id == user_id, User.tenant_id == auth.tenant_id)
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding request not found")
+        member.status = "REJECTED"
+        member.is_active = False
+        member.approved_by = auth.user_id
+        member.approved_at = datetime.now(timezone.utc)
+        await session.flush()
+        await append_audit_log(
+            session,
+            tenant_id=auth.tenant_id,
+            actor_id=auth.user_id,
+            action="USER_ONBOARDING_REJECTED",
+            target_type="USER",
+            target_id=member.id,
+            payload={"email": member.email, "role": member.role},
+        )
+        return _onboarding_request_out(member)

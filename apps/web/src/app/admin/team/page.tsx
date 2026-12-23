@@ -81,6 +81,21 @@ export default function AdminTeamPage() {
   const isSuperAdmin =
     session?.role === "SUPER_ADMIN" || session?.role === "PLATFORM_SUPER_ADMIN";
   const [team, setTeam] = useState<TeamMemberItem[]>([]);
+  const [pendingRequests, setPendingRequests] = useState<
+    Array<{
+      id: string;
+      email: string;
+      full_name: string;
+      requested_role: string;
+      status: string;
+      note: string | null;
+      created_at: string | null;
+      tenant_id: string | null;
+      tenant_name: string | null;
+      tenant_slug: string | null;
+    }>
+  >([]);
+  const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
   const [tenants, setTenants] = useState<TenantItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -153,15 +168,44 @@ export default function AdminTeamPage() {
 
   const loadTeam = useCallback(async () => {
     try {
-      setTeam(
-        isSuperAdmin
-          ? await uboApi.listAllTeamMembers()
-          : await uboApi.listTeam()
-      );
+      const [teamRows, requestRows] = await Promise.all([
+        isSuperAdmin ? uboApi.listAllTeamMembers() : uboApi.listTeam(),
+        uboApi.listOnboardingRequests(isSuperAdmin),
+      ]);
+      setTeam(teamRows);
+      setPendingRequests(requestRows);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load team members");
     }
   }, [isSuperAdmin]);
+
+  async function handleApproveRequest(userId: string) {
+    setError(null);
+    setProcessingRequestId(userId);
+    try {
+      await uboApi.approveOnboardingRequest(userId, isSuperAdmin);
+      setSuccess("Onboarding request approved. User can now sign in.");
+      await loadTeam();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to approve request");
+    } finally {
+      setProcessingRequestId(null);
+    }
+  }
+
+  async function handleRejectRequest(userId: string) {
+    setError(null);
+    setProcessingRequestId(userId);
+    try {
+      await uboApi.rejectOnboardingRequest(userId, isSuperAdmin);
+      setSuccess("Onboarding request declined.");
+      await loadTeam();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to reject request");
+    } finally {
+      setProcessingRequestId(null);
+    }
+  }
 
   useEffect(() => {
     if (!session) return;
@@ -340,6 +384,96 @@ export default function AdminTeamPage() {
           {error}
         </div>
       )}
+
+      {success && (
+        <div
+          role="status"
+          className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-700 dark:text-emerald-300"
+        >
+          {success}
+        </div>
+      )}
+
+      <section className="mb-6 rounded-xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Clock3 className="h-4 w-4 text-[var(--ubo-primary)]" />
+            Pending Onboarding Requests ({pendingRequests.length})
+          </h2>
+          <span className="text-[11px] text-[var(--ubo-on-surface-variant)]">
+            Approve to activate account &amp; allow login
+          </span>
+        </div>
+
+        {pendingRequests.length === 0 ? (
+          <p className="mt-3 text-xs text-[var(--ubo-on-surface-variant)]">
+            No pending onboarding requests at this time.
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--ubo-outline)] text-[var(--ubo-on-surface-variant)]">
+                <tr>
+                  <th className="py-2 pr-4 font-medium">Applicant</th>
+                  <th className="py-2 pr-4 font-medium">Requested Role</th>
+                  {isSuperAdmin && <th className="py-2 pr-4 font-medium">Workspace</th>}
+                  <th className="py-2 pr-4 font-medium">Note</th>
+                  <th className="py-2 pr-4 font-medium">Requested</th>
+                  <th className="py-2 text-right font-medium">Decision</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--ubo-outline)]">
+                {pendingRequests.map((req) => (
+                  <tr key={req.id}>
+                    <td className="py-2.5 pr-4">
+                      <div className="font-medium">{req.full_name}</div>
+                      <div className="text-[11px] text-[var(--ubo-on-surface-variant)]">
+                        {req.email}
+                      </div>
+                    </td>
+                    <td className="py-2.5 pr-4">
+                      <span className="font-mono-tabular rounded-full border border-[var(--ubo-outline)] bg-[var(--ubo-primary-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ubo-primary)]">
+                        {req.requested_role}
+                      </span>
+                    </td>
+                    {isSuperAdmin && (
+                      <td className="py-2.5 pr-4 text-[var(--ubo-on-surface-variant)]">
+                        {req.tenant_name ?? "—"}
+                      </td>
+                    )}
+                    <td className="max-w-xs truncate py-2.5 pr-4 text-[var(--ubo-on-surface-variant)]">
+                      {req.note || "—"}
+                    </td>
+                    <td className="font-mono-tabular py-2.5 pr-4 text-[11px] text-[var(--ubo-on-surface-variant)]">
+                      {formatTimestamp(req.created_at)}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={processingRequestId === req.id}
+                          onClick={() => handleApproveRequest(req.id)}
+                          className="rounded-md bg-[var(--ubo-primary)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ubo-on-primary)] disabled:opacity-60"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={processingRequestId === req.id}
+                          onClick={() => handleRejectRequest(req.id)}
+                          className="rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-medium text-red-700 hover:bg-red-500/10 disabled:opacity-60 dark:text-red-300"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="rounded-xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

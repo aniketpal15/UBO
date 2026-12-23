@@ -66,7 +66,7 @@ async def ensure_active_user_session(user_id: UUID, session_id: UUID | None) -> 
             user = (
                 await session.execute(select(User).where(User.id == user_id))
             ).scalar_one_or_none()
-            if not user or not user.is_active:
+            if not user or not user.is_active or user.status != "ACTIVE":
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail={"code": "UBO-1001", "message": "Account is inactive"},

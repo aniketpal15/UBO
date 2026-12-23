@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Lock, Moon, ShieldCheck, Sun } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -131,6 +132,13 @@ export default function LoginPage() {
             {submitting ? "Signing in…" : "Sign in to workspace"}
           </button>
         </form>
+
+        <div className="mt-5 border-t border-[var(--ubo-outline)] pt-4 text-center text-xs text-[var(--ubo-on-surface-variant)]">
+          New user or employee?{" "}
+          <Link href="/onboarding" className="font-medium text-[var(--ubo-primary)] hover:underline">
+            Start Onboarding
+          </Link>
+        </div>
       </div>
     </div>
   );

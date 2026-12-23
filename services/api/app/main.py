@@ -1,12 +1,23 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import auth, compliance, dossier, entities, graph, health, monitoring, super_admin, tenant_admin
+from app.db.session import ensure_user_approval_schema
+from app.routers import auth, compliance, dossier, entities, graph, health, monitoring, onboarding, super_admin, tenant_admin
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    await ensure_user_approval_schema()
+    yield
+
 
 app = FastAPI(
     title="UBO — Continuous Ultimate Beneficial Ownership Registry API",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -38,3 +49,4 @@ app.include_router(monitoring.router)
 app.include_router(super_admin.router)
 app.include_router(tenant_admin.router)
 app.include_router(dossier.router)
+app.include_router(onboarding.router)

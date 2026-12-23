@@ -14,6 +14,7 @@ from app.db.models import CompliancePolicy, Tenant, User, UserSession
 from app.db.session import set_rls_tenant, super_admin_session
 from app.routers.tenant_admin import (
     TeamInviteRequest,
+    _onboarding_request_out,
     _team_member_detail_payload,
     _team_member_payload,
 )
@@ -135,7 +136,7 @@ async def list_all_team_members(
                 .join(Tenant, User.tenant_id == Tenant.id)
                 .outerjoin(creator, User.created_by == creator.id)
                 .outerjoin(deactivator, User.deactivated_by == deactivator.id)
-                .where(User.role.notin_(("API_KEY", "SUPER_ADMIN")))
+                .where(User.role.notin_(("API_KEY", "SUPER_ADMIN")), User.status.in_(("ACTIVE", "SUSPENDED")))
                 .order_by(Tenant.name.asc(), User.email.asc())
             )
         ).all()
@@ -360,6 +361,96 @@ async def create_tenant(
         return _tenant_out(t)
 
 
+@router.get("/onboarding-requests")
+async def list_all_onboarding_requests(
+    _: AuthContext = Depends(require_permission("tenants:manage")),
+):
+    async with super_admin_session() as session:
+        rows = (
+            await session.execute(
+                select(User, Tenant)
+                .join(Tenant, User.tenant_id == Tenant.id)
+                .where(User.status == "PENDING_APPROVAL")
+                .order_by(User.created_at.desc())
+            )
+        ).all()
+        return [_onboarding_request_out(u, t.name, t.slug) for u, t in rows]
+
+
+@router.post("/onboarding-requests/{user_id}/approve")
+async def approve_any_onboarding_request(
+    user_id: UUID,
+    auth: AuthContext = Depends(require_permission("tenants:manage")),
+):
+    async with super_admin_session() as session:
+        member = (
+            await session.execute(
+                select(User)
+                .where(User.id == user_id, User.tenant_id.is_not(None))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding request not found")
+        if member.role in ("SUPER_ADMIN", "TENANT_ADMIN"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot approve privileged role via onboarding")
+        tenant = await session.get(Tenant, member.tenant_id)
+        if tenant is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tenant not found")
+        await set_rls_tenant(session, tenant.id)
+        member.status = "ACTIVE"
+        member.is_active = True
+        member.approved_by = auth.user_id
+        member.approved_at = datetime.now(timezone.utc)
+        await session.flush()
+        await append_audit_log(
+            session,
+            tenant_id=tenant.id,
+            actor_id=auth.user_id,
+            action="USER_ONBOARDING_APPROVED",
+            target_type="USER",
+            target_id=member.id,
+            payload={"email": member.email, "role": member.role},
+        )
+        return _onboarding_request_out(member, tenant.name, tenant.slug)
+
+
+@router.post("/onboarding-requests/{user_id}/reject")
+async def reject_any_onboarding_request(
+    user_id: UUID,
+    auth: AuthContext = Depends(require_permission("tenants:manage")),
+):
+    async with super_admin_session() as session:
+        member = (
+            await session.execute(
+                select(User)
+                .where(User.id == user_id, User.tenant_id.is_not(None))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding request not found")
+        tenant = await session.get(Tenant, member.tenant_id)
+        if tenant is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tenant not found")
+        await set_rls_tenant(session, tenant.id)
+        member.status = "REJECTED"
+        member.is_active = False
+        member.approved_by = auth.user_id
+        member.approved_at = datetime.now(timezone.utc)
+        await session.flush()
+        await append_audit_log(
+            session,
+            tenant_id=tenant.id,
+            actor_id=auth.user_id,
+            action="USER_ONBOARDING_REJECTED",
+            target_type="USER",
+            target_id=member.id,
+            payload={"email": member.email, "role": member.role},
+        )
+        return _onboarding_request_out(member, tenant.name, tenant.slug)
+
+
 @router.patch("/tenants/{tenant_id}")
 async def update_tenant(
     tenant_id: UUID,
@@ -380,3 +471,93 @@ async def update_tenant(
             t.monthly_api_quota = payload.monthly_api_quota
         await session.flush()
         return _tenant_out(t)
+
+
+@router.get("/onboarding-requests")
+async def list_all_onboarding_requests(
+    _: AuthContext = Depends(require_permission("tenants:manage")),
+):
+    async with super_admin_session() as session:
+        rows = (
+            await session.execute(
+                select(User, Tenant)
+                .join(Tenant, User.tenant_id == Tenant.id)
+                .where(User.status == "PENDING_APPROVAL")
+                .order_by(User.created_at.desc())
+            )
+        ).all()
+        return [_onboarding_request_out(u, t.name, t.slug) for u, t in rows]
+
+
+@router.post("/onboarding-requests/{user_id}/approve")
+async def approve_any_onboarding_request(
+    user_id: UUID,
+    auth: AuthContext = Depends(require_permission("tenants:manage")),
+):
+    async with super_admin_session() as session:
+        member = (
+            await session.execute(
+                select(User)
+                .where(User.id == user_id, User.tenant_id.is_not(None))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding request not found")
+        if member.role in ("SUPER_ADMIN", "TENANT_ADMIN"):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot approve privileged role via onboarding")
+        tenant = await session.get(Tenant, member.tenant_id)
+        if tenant is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tenant not found")
+        await set_rls_tenant(session, tenant.id)
+        member.status = "ACTIVE"
+        member.is_active = True
+        member.approved_by = auth.user_id
+        member.approved_at = datetime.now(timezone.utc)
+        await session.flush()
+        await append_audit_log(
+            session,
+            tenant_id=tenant.id,
+            actor_id=auth.user_id,
+            action="USER_ONBOARDING_APPROVED",
+            target_type="USER",
+            target_id=member.id,
+            payload={"email": member.email, "role": member.role},
+        )
+        return _onboarding_request_out(member, tenant.name, tenant.slug)
+
+
+@router.post("/onboarding-requests/{user_id}/reject")
+async def reject_any_onboarding_request(
+    user_id: UUID,
+    auth: AuthContext = Depends(require_permission("tenants:manage")),
+):
+    async with super_admin_session() as session:
+        member = (
+            await session.execute(
+                select(User)
+                .where(User.id == user_id, User.tenant_id.is_not(None))
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
+        if member is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Onboarding request not found")
+        tenant = await session.get(Tenant, member.tenant_id)
+        if tenant is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tenant not found")
+        await set_rls_tenant(session, tenant.id)
+        member.status = "REJECTED"
+        member.is_active = False
+        member.approved_by = auth.user_id
+        member.approved_at = datetime.now(timezone.utc)
+        await session.flush()
+        await append_audit_log(
+            session,
+            tenant_id=tenant.id,
+            actor_id=auth.user_id,
+            action="USER_ONBOARDING_REJECTED",
+            target_type="USER",
+            target_id=member.id,
+            payload={"email": member.email, "role": member.role},
+        )
+        return _onboarding_request_out(member, tenant.name, tenant.slug)

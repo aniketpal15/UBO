@@ -684,4 +684,79 @@ export const uboApi = {
     }),
 
   listPresets: () => apiFetch<RegulatoryPresetItem[]>("/v1/super-admin/presets"),
+
+  getOnboardingOptions: async () => {
+    const res = await fetch(`${API_BASE}/v1/onboarding/options`);
+    if (!res.ok) throw new ApiError("Failed to load onboarding options", res.status);
+    return res.json() as Promise<{
+      roles: Array<{ code: string; description: string }>;
+      tenants: Array<{ id: string; name: string; slug: string }>;
+    }>;
+  },
+
+  submitOnboardingRequest: async (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+    requested_role: string;
+    note?: string;
+    tenant_id?: string;
+  }) => {
+    const res = await fetch(`${API_BASE}/v1/onboarding/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const text = await res.text();
+    const parsed = text ? JSON.parse(text) : null;
+    if (!res.ok) {
+      const detail = parsed?.detail;
+      const msg =
+        typeof detail === "string"
+          ? detail
+          : detail?.message || `Onboarding request failed (${res.status})`;
+      throw new ApiError(msg, res.status, detail?.code);
+    }
+    return parsed as {
+      id: string;
+      email: string;
+      full_name: string;
+      requested_role: string;
+      status: string;
+      tenant_name: string;
+      message: string;
+    };
+  },
+
+  listOnboardingRequests: (isSuperAdmin = false) =>
+    apiFetch<
+      Array<{
+        id: string;
+        email: string;
+        full_name: string;
+        requested_role: string;
+        status: string;
+        note: string | null;
+        created_at: string | null;
+        tenant_id: string | null;
+        tenant_name: string | null;
+        tenant_slug: string | null;
+      }>
+    >(isSuperAdmin ? "/v1/super-admin/onboarding-requests" : "/v1/admin/onboarding-requests"),
+
+  approveOnboardingRequest: (userId: string, isSuperAdmin = false) =>
+    apiFetch<{ id: string; status: string }>(
+      isSuperAdmin
+        ? `/v1/super-admin/onboarding-requests/${userId}/approve`
+        : `/v1/admin/onboarding-requests/${userId}/approve`,
+      { method: "POST" }
+    ),
+
+  rejectOnboardingRequest: (userId: string, isSuperAdmin = false) =>
+    apiFetch<{ id: string; status: string }>(
+      isSuperAdmin
+        ? `/v1/super-admin/onboarding-requests/${userId}/reject`
+        : `/v1/admin/onboarding-requests/${userId}/reject`,
+      { method: "POST" }
+    ),
 };

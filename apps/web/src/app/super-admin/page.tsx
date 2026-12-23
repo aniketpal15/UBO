@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Crown, Globe2, Plus } from "lucide-react";
+import { Clock3, Crown, Globe2, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -15,6 +15,18 @@ export default function SuperAdminPage() {
   const { session } = useAuth();
   const [tenants, setTenants] = useState<TenantItem[]>([]);
   const [presets, setPresets] = useState<RegulatoryPresetItem[]>([]);
+  const [pendingRequests, setPendingRequests] = useState<
+    Array<{
+      id: string;
+      email: string;
+      full_name: string;
+      requested_role: string;
+      note: string | null;
+      created_at: string | null;
+      tenant_name: string | null;
+    }>
+  >([]);
+  const [processingRequestId, setProcessingRequestId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [name, setName] = useState("");
@@ -26,16 +38,35 @@ export default function SuperAdminPage() {
 
   const load = useCallback(async () => {
     try {
-      const [tRows, pRows] = await Promise.all([
+      const [tRows, pRows, reqRows] = await Promise.all([
         uboApi.listTenants(),
         uboApi.listPresets(),
+        uboApi.listOnboardingRequests(true),
       ]);
       setTenants(tRows);
       setPresets(pRows);
+      setPendingRequests(reqRows);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load super-admin data");
     }
   }, []);
+
+  async function handleOnboardingDecision(userId: string, approve: boolean) {
+    setError(null);
+    setProcessingRequestId(userId);
+    try {
+      if (approve) {
+        await uboApi.approveOnboardingRequest(userId, true);
+      } else {
+        await uboApi.rejectOnboardingRequest(userId, true);
+      }
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to process onboarding request");
+    } finally {
+      setProcessingRequestId(null);
+    }
+  }
 
   useEffect(() => {
     if (session) load();
@@ -182,6 +213,77 @@ export default function SuperAdminPage() {
           </div>
         </section>
       </div>
+
+      <section className="mt-6 rounded-xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-5">
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <Clock3 className="h-4 w-4 text-[var(--ubo-primary)]" />
+          Pending Onboarding Requests ({pendingRequests.length})
+        </h2>
+        {pendingRequests.length === 0 ? (
+          <p className="mt-3 text-xs text-[var(--ubo-on-surface-variant)]">
+            No pending employee onboarding requests.
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--ubo-outline)] text-[var(--ubo-on-surface-variant)]">
+                <tr>
+                  <th className="py-2 font-medium">Applicant</th>
+                  <th className="py-2 font-medium">Role</th>
+                  <th className="py-2 font-medium">Workspace</th>
+                  <th className="py-2 font-medium">Note</th>
+                  <th className="py-2 font-medium">Requested</th>
+                  <th className="py-2 text-right font-medium">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--ubo-outline)]">
+                {pendingRequests.map((req) => (
+                  <tr key={req.id}>
+                    <td className="py-2.5">
+                      <div className="font-medium">{req.full_name}</div>
+                      <div className="text-[11px] text-[var(--ubo-on-surface-variant)]">
+                        {req.email}
+                      </div>
+                    </td>
+                    <td className="font-mono-tabular py-2.5 font-semibold text-[var(--ubo-primary)]">
+                      {req.requested_role}
+                    </td>
+                    <td className="py-2.5 text-[var(--ubo-on-surface-variant)]">
+                      {req.tenant_name ?? "—"}
+                    </td>
+                    <td className="max-w-xs truncate py-2.5 text-[var(--ubo-on-surface-variant)]">
+                      {req.note || "—"}
+                    </td>
+                    <td className="font-mono-tabular py-2.5 text-[11px] text-[var(--ubo-on-surface-variant)]">
+                      {req.created_at ? new Date(req.created_at).toLocaleDateString() : "—"}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <div className="inline-flex gap-2">
+                        <button
+                          type="button"
+                          disabled={processingRequestId === req.id}
+                          onClick={() => handleOnboardingDecision(req.id, true)}
+                          className="rounded-md bg-[var(--ubo-primary)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ubo-on-primary)] disabled:opacity-60"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={processingRequestId === req.id}
+                          onClick={() => handleOnboardingDecision(req.id, false)}
+                          className="rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-medium text-red-700 hover:bg-red-500/10 disabled:opacity-60 dark:text-red-300"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </AppShell>
   );
 }

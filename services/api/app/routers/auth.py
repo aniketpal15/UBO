@@ -44,12 +44,33 @@ async def login(body: LoginRequest) -> TokenResponse:
         async with session.begin():
             # Allow auth lookup across tenants during login only
             await session.execute(text("SELECT set_config('app.is_super_admin', 'true', true)"))
-            res = await session.execute(select(User).where(User.email == body.email.lower(), User.is_active.is_(True)))
+            res = await session.execute(select(User).where(User.email == body.email.lower()))
             user = res.scalar_one_or_none()
             if not user or not verify_password(body.password, user.password_hash):
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail={"code": "UBO-1001", "message": "Invalid credentials"},
+                )
+            if user.status == "PENDING_APPROVAL":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail={
+                        "code": "UBO-1005",
+                        "message": "Your account is pending approval from an Admin or Super-Admin. Please try again after approval.",
+                    },
+                )
+            if user.status == "REJECTED":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail={
+                        "code": "UBO-1006",
+                        "message": "Your onboarding request was declined. Contact your administrator.",
+                    },
+                )
+            if user.status != "ACTIVE" or not user.is_active:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail={"code": "UBO-1001", "message": "Account is suspended or inactive"},
                 )
             if user.mfa_enabled:
                 try:
