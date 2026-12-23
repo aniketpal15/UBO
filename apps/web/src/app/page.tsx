@@ -304,8 +304,9 @@ export default function LandingPage() {
         </section>
 
         {/* Section 1 — What UBO Does (Asymmetric Bento Spotlight Grid) */}
-        <RevealSection id="overview" className="mt-20">
-          <div id="capabilities" className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <RevealSection id="overview" className="mt-28 scroll-mt-24">
+          <div className="rounded-3xl border border-[var(--ubo-outline)] bg-[var(--ubo-glass-bg)] p-6 shadow-[var(--ubo-card-shadow)] backdrop-blur-md sm:p-8 lg:p-10">
+          <div id="capabilities" className="mb-10 flex flex-wrap items-end justify-between gap-5">
             <div>
               <div className="font-mono-tabular text-xs font-semibold text-[var(--ubo-primary)]">
                 01 · WHAT UBO DOES
@@ -344,10 +345,12 @@ export default function LandingPage() {
               );
             })}
           </div>
+          </div>
         </RevealSection>
 
         {/* Section 2 — How the Platform Works (Connected Horizontal Stepper) */}
-        <RevealSection id="how-it-works" className="mt-24">
+        <RevealSection id="how-it-works" className="mt-28 scroll-mt-24">
+          <div className="rounded-3xl border border-[var(--ubo-outline)] bg-[var(--ubo-glass-bg)] p-6 shadow-[var(--ubo-card-shadow)] backdrop-blur-md sm:p-8 lg:p-10">
           <div className="text-center">
             <div className="font-mono-tabular text-xs font-semibold text-[var(--ubo-primary)]">
               02 · HOW THE PLATFORM WORKS
@@ -357,7 +360,7 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          <div className="relative mt-10">
+          <div className="relative mt-12">
             {/* Desktop connecting rail */}
             <div
               aria-hidden="true"
@@ -365,7 +368,7 @@ export default function LandingPage() {
             />
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
               {PIPELINE_STEPS.map((item) => (
-                <div key={item.step} className="relative flex flex-col">
+                <div key={item.step} className="relative flex flex-col rounded-2xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)]/70 p-5 transition-colors hover:border-[var(--ubo-primary)]/40">
                   <div className="flex items-center gap-3">
                     <div className="font-mono-tabular relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--ubo-primary)]/40 bg-[var(--ubo-surface)] text-xs font-semibold text-[var(--ubo-primary)] shadow-sm">
                       {item.step}
@@ -380,11 +383,13 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
+          </div>
         </RevealSection>
 
         {/* Section 3 — Platform Roles & Onboarding Access (Split Governance + Stacked Directory) */}
-        <RevealSection id="roles" className="mt-24">
-          <div className="grid items-start gap-8 lg:grid-cols-12">
+        <RevealSection id="roles" className="mt-28 scroll-mt-24">
+          <div className="rounded-3xl border border-[var(--ubo-outline)] bg-[var(--ubo-glass-bg)] p-6 shadow-[var(--ubo-card-shadow)] backdrop-blur-md sm:p-8 lg:p-10">
+          <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <div className="font-mono-tabular text-xs font-semibold text-[var(--ubo-primary)]">
                 03 · PLATFORM ROLES &amp; GOVERNANCE
@@ -415,7 +420,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="divide-y divide-[var(--ubo-outline)] overflow-hidden rounded-2xl border border-[var(--ubo-outline)] bg-[var(--ubo-glass-bg)] backdrop-blur-md lg:col-span-7">
+            <div className="divide-y divide-[var(--ubo-outline)] overflow-hidden rounded-2xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)]/70 lg:col-span-7">
               {ONBOARDING_ROLES.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -443,6 +448,7 @@ export default function LandingPage() {
                 );
               })}
             </div>
+          </div>
           </div>
         </RevealSection>
 
