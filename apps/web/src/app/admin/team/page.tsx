@@ -819,35 +819,40 @@ export default function AdminTeamPage() {
                 </div>
 
                 <dl className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3">
-                    <dt className="text-[11px] text-[var(--ubo-on-surface-variant)]">Created At</dt>
-                    <dd className="mt-1 text-xs font-medium">
-                      {formatTimestamp(memberDetail.created_at)}
-                    </dd>
-                  </div>
-                  <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3">
-                    <dt className="text-[11px] text-[var(--ubo-on-surface-variant)]">
-                      {memberDetail.created_by
-                        ? "Created By"
-                        : memberDetail.approved_by
-                          ? "Approved By"
-                          : "Created By"}
-                    </dt>
-                    <dd className="mt-1 text-xs font-medium">
-                      {memberDetail.created_by
-                        ? `${memberDetail.created_by.full_name} (${memberDetail.created_by.email})`
-                        : memberDetail.approved_by
-                          ? `${memberDetail.approved_by.full_name} (${memberDetail.approved_by.email})`
-                          : "Not recorded"}
-                    </dd>
-                  </div>
-                  {memberDetail.approved_at && (
-                    <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3">
-                      <dt className="text-[11px] text-[var(--ubo-on-surface-variant)]">Approved At</dt>
-                      <dd className="mt-1 text-xs font-medium">
-                        {formatTimestamp(memberDetail.approved_at)}
-                      </dd>
-                    </div>
+                  {memberDetail.approved_by || memberDetail.approved_at ? (
+                    <>
+                      <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3">
+                        <dt className="text-[11px] text-[var(--ubo-on-surface-variant)]">Approved At</dt>
+                        <dd className="mt-1 text-xs font-medium">
+                          {formatTimestamp(memberDetail.approved_at ?? null)}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3">
+                        <dt className="text-[11px] text-[var(--ubo-on-surface-variant)]">Approved By</dt>
+                        <dd className="mt-1 text-xs font-medium">
+                          {memberDetail.approved_by
+                            ? `${memberDetail.approved_by.full_name} (${memberDetail.approved_by.email})`
+                            : "Not recorded"}
+                        </dd>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3">
+                        <dt className="text-[11px] text-[var(--ubo-on-surface-variant)]">Created At</dt>
+                        <dd className="mt-1 text-xs font-medium">
+                          {formatTimestamp(memberDetail.created_at)}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container-low)] p-3">
+                        <dt className="text-[11px] text-[var(--ubo-on-surface-variant)]">Created By</dt>
+                        <dd className="mt-1 text-xs font-medium">
+                          {memberDetail.created_by
+                            ? `${memberDetail.created_by.full_name} (${memberDetail.created_by.email})`
+                            : "Not recorded"}
+                        </dd>
+                      </div>
+                    </>
                   )}
                   {(memberDetail.deactivated_at || memberDetail.deactivated_by) && (
                     <>
