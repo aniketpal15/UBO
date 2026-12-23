@@ -251,9 +251,9 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 snap-y snap-proximity scroll-smooth px-4 py-12 sm:px-6 sm:py-20">
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6 sm:py-20">
         {/* Hero Section (Clean, Centered over Interactive Square Grid) */}
-        <section className="mx-auto flex min-h-[calc(100svh-6rem)] max-w-4xl snap-start items-center py-6 text-center sm:py-12">
+        <section className="mx-auto max-w-4xl py-6 text-center sm:py-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--ubo-outline)] bg-[var(--ubo-primary-container)] px-3.5 py-1 text-xs font-medium text-[var(--ubo-primary)] backdrop-blur-md">
             <Radar className="h-3.5 w-3.5" />
             Continuous Beneficial Ownership Intelligence
@@ -304,7 +304,7 @@ export default function LandingPage() {
         </section>
 
         {/* Section 1 — What UBO Does (Asymmetric Bento Spotlight Grid) */}
-        <RevealSection id="overview" className="mt-24 flex min-h-[calc(100svh-6rem)] snap-start items-center scroll-mt-20">
+        <RevealSection id="overview" className="mt-20">
           <div id="capabilities" className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="font-mono-tabular text-xs font-semibold text-[var(--ubo-primary)]">
@@ -347,7 +347,7 @@ export default function LandingPage() {
         </RevealSection>
 
         {/* Section 2 — How the Platform Works (Connected Horizontal Stepper) */}
-        <RevealSection id="how-it-works" className="mt-24 flex min-h-[calc(100svh-6rem)] snap-start items-center scroll-mt-20">
+        <RevealSection id="how-it-works" className="mt-24">
           <div className="text-center">
             <div className="font-mono-tabular text-xs font-semibold text-[var(--ubo-primary)]">
               02 · HOW THE PLATFORM WORKS
@@ -361,11 +361,11 @@ export default function LandingPage() {
             {/* Desktop connecting rail */}
             <div
               aria-hidden="true"
-              className="absolute left-1/2 top-10 hidden h-[calc(100%-5rem)] w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[var(--ubo-outline)] to-transparent md:block"
+              className="absolute left-8 right-8 top-5 hidden h-px bg-gradient-to-r from-transparent via-[var(--ubo-outline)] to-transparent lg:block"
             />
-            <div className="mx-auto grid max-w-5xl gap-x-10 gap-y-12 md:grid-cols-2 lg:gap-x-20 lg:gap-y-16">
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
               {PIPELINE_STEPS.map((item) => (
-                <div key={item.step} className="relative flex flex-col rounded-2xl border border-[var(--ubo-outline)] bg-[var(--ubo-glass-bg)] p-5 backdrop-blur-md transition-transform md:even:translate-y-8">
+                <div key={item.step} className="relative flex flex-col">
                   <div className="flex items-center gap-3">
                     <div className="font-mono-tabular relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--ubo-primary)]/40 bg-[var(--ubo-surface)] text-xs font-semibold text-[var(--ubo-primary)] shadow-sm">
                       {item.step}
@@ -383,8 +383,8 @@ export default function LandingPage() {
         </RevealSection>
 
         {/* Section 3 — Platform Roles & Onboarding Access (Split Governance + Stacked Directory) */}
-        <RevealSection id="roles" className="mt-24 flex min-h-[calc(100svh-6rem)] snap-start items-center scroll-mt-20">
-          <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-20">
+        <RevealSection id="roles" className="mt-24">
+          <div className="grid items-start gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="font-mono-tabular text-xs font-semibold text-[var(--ubo-primary)]">
                 03 · PLATFORM ROLES &amp; GOVERNANCE
