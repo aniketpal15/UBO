@@ -48,6 +48,7 @@ def _team_member_payload(
     member: User,
     created_by: User | None,
     deactivated_by: User | None,
+    approved_by: User | None = None,
 ) -> dict:
     def actor_payload(actor: User | None) -> dict | None:
         if actor is None:
@@ -67,6 +68,8 @@ def _team_member_payload(
         "is_active": member.is_active,
         "created_at": member.created_at.isoformat() if member.created_at else None,
         "created_by": actor_payload(created_by),
+        "approved_at": member.approved_at.isoformat() if member.approved_at else None,
+        "approved_by": actor_payload(approved_by),
         "deactivated_at": member.deactivated_at.isoformat() if member.deactivated_at else None,
         "deactivated_by": actor_payload(deactivated_by),
     }
@@ -78,6 +81,7 @@ async def _team_member_detail_payload(
     created_by: User | None,
     deactivated_by: User | None,
     tenant_id: UUID,
+    approved_by: User | None = None,
 ) -> dict:
     sessions = (
         await session.execute(
@@ -143,7 +147,7 @@ async def _team_member_detail_payload(
     events.sort(key=lambda event: event["occurred_at"], reverse=True)
 
     return {
-        **_team_member_payload(member, created_by, deactivated_by),
+        **_team_member_payload(member, created_by, deactivated_by, approved_by),
         "sessions": [
             {
                 "id": str(user_session.id),
@@ -163,19 +167,21 @@ async def list_team(auth: AuthContext = Depends(require_permission("team:manage"
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
     async with tenant_session(auth.tenant_id) as session:
         creator = aliased(User)
+        approver = aliased(User)
         deactivator = aliased(User)
         rows = (
             await session.execute(
-                select(User, creator, deactivator)
+                select(User, creator, approver, deactivator)
                 .outerjoin(creator, User.created_by == creator.id)
+                .outerjoin(approver, User.approved_by == approver.id)
                 .outerjoin(deactivator, User.deactivated_by == deactivator.id)
                 .where(User.role != "API_KEY", User.status.in_(("ACTIVE", "SUSPENDED")))
                 .order_by(User.email.asc())
             )
         ).all()
         return [
-            _team_member_payload(member, created_by, deactivated_by)
-            for member, created_by, deactivated_by in rows
+            _team_member_payload(member, created_by, deactivated_by, approved_by)
+            for member, created_by, approved_by, deactivated_by in rows
         ]
 
 
@@ -227,11 +233,13 @@ async def get_team_member(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="UBO-1004: Tenant context required")
     async with tenant_session(auth.tenant_id) as session:
         creator = aliased(User)
+        approver = aliased(User)
         deactivator = aliased(User)
         row = (
             await session.execute(
-                select(User, creator, deactivator)
+                select(User, creator, approver, deactivator)
                 .outerjoin(creator, User.created_by == creator.id)
+                .outerjoin(approver, User.approved_by == approver.id)
                 .outerjoin(deactivator, User.deactivated_by == deactivator.id)
                 .where(
                     User.id == member_id,
@@ -242,9 +250,9 @@ async def get_team_member(
         ).one_or_none()
         if row is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Team member not found")
-        member, created_by, deactivated_by = row
+        member, created_by, approved_by, deactivated_by = row
         return await _team_member_detail_payload(
-            session, member, created_by, deactivated_by, auth.tenant_id
+            session, member, created_by, deactivated_by, auth.tenant_id, approved_by
         )
 
 
@@ -307,9 +315,10 @@ async def deactivate_team_member(
             )
 
         creator = await session.get(User, member.created_by) if member.created_by else None
+        approver = await session.get(User, member.approved_by) if member.approved_by else None
         deactivator = await session.get(User, member.deactivated_by) if member.deactivated_by else None
         return await _team_member_detail_payload(
-            session, member, creator, deactivator, auth.tenant_id
+            session, member, creator, deactivator, auth.tenant_id, approver
         )
 
 
@@ -358,9 +367,10 @@ async def reactivate_team_member(
             )
 
         creator = await session.get(User, member.created_by) if member.created_by else None
+        approver = await session.get(User, member.approved_by) if member.approved_by else None
         deactivator = await session.get(User, member.deactivated_by) if member.deactivated_by else None
         return await _team_member_detail_payload(
-            session, member, creator, deactivator, auth.tenant_id
+            session, member, creator, deactivator, auth.tenant_id, approver
         )
 
 

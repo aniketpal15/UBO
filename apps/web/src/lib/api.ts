@@ -218,6 +218,8 @@ export interface TeamMemberItem {
   is_active: boolean;
   created_at: string | null;
   created_by: TeamMemberActor | null;
+  approved_at?: string | null;
+  approved_by?: TeamMemberActor | null;
   deactivated_at: string | null;
   deactivated_by: TeamMemberActor | null;
   tenant_id?: string;

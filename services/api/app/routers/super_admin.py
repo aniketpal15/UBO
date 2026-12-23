@@ -97,9 +97,10 @@ def _super_admin_team_member_out(
     tenant: Tenant,
     created_by: User | None,
     deactivated_by: User | None,
+    approved_by: User | None = None,
 ) -> dict:
     return {
-        **_team_member_payload(member, created_by, deactivated_by),
+        **_team_member_payload(member, created_by, deactivated_by, approved_by),
         "tenant_id": str(tenant.id),
         "tenant_name": tenant.name,
         "tenant_slug": tenant.slug,
@@ -112,10 +113,11 @@ async def _super_admin_team_member_detail(
     tenant: Tenant,
 ) -> dict:
     created_by = await session.get(User, member.created_by) if member.created_by else None
+    approved_by = await session.get(User, member.approved_by) if member.approved_by else None
     deactivated_by = await session.get(User, member.deactivated_by) if member.deactivated_by else None
     return {
         **await _team_member_detail_payload(
-            session, member, created_by, deactivated_by, tenant.id
+            session, member, created_by, deactivated_by, tenant.id, approved_by
         ),
         "tenant_id": str(tenant.id),
         "tenant_name": tenant.name,
@@ -129,20 +131,22 @@ async def list_all_team_members(
 ):
     async with super_admin_session() as session:
         creator = aliased(User)
+        approver = aliased(User)
         deactivator = aliased(User)
         rows = (
             await session.execute(
-                select(User, Tenant, creator, deactivator)
+                select(User, Tenant, creator, approver, deactivator)
                 .join(Tenant, User.tenant_id == Tenant.id)
                 .outerjoin(creator, User.created_by == creator.id)
+                .outerjoin(approver, User.approved_by == approver.id)
                 .outerjoin(deactivator, User.deactivated_by == deactivator.id)
                 .where(User.role.notin_(("API_KEY", "SUPER_ADMIN")), User.status.in_(("ACTIVE", "SUSPENDED")))
                 .order_by(Tenant.name.asc(), User.email.asc())
             )
         ).all()
         return [
-            _super_admin_team_member_out(member, tenant, created_by, deactivated_by)
-            for member, tenant, created_by, deactivated_by in rows
+            _super_admin_team_member_out(member, tenant, created_by, deactivated_by, approved_by)
+            for member, tenant, created_by, approved_by, deactivated_by in rows
         ]
 
 
