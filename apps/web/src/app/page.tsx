@@ -165,7 +165,7 @@ export default function LandingPage() {
       : "/dashboard";
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
+    <div className="landing-page relative flex min-h-screen flex-col overflow-x-hidden bg-[var(--ubo-surface)] text-[var(--ubo-on-surface)]">
       {/* Cursor-tracking 3D lift square grid background (Landing page only) */}
       <InteractiveSquareGrid />
 

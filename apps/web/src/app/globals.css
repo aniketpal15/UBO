@@ -80,6 +80,25 @@ button:disabled {
   --ubo-risk-critical: #EF4444;
 }
 
+/* Landing page light palette: keep the shared application theme unchanged. */
+:root:not(.dark) .landing-page {
+  --ubo-primary: #2563EB;
+  --ubo-on-primary: #FFFFFF;
+  --ubo-primary-container: #E8F0FF;
+  --ubo-on-primary-container: #173B8F;
+  --ubo-surface: #F7FAFF;
+  --ubo-on-surface: #172033;
+  --ubo-surface-container: #FFFFFF;
+  --ubo-surface-container-low: #F0F5FC;
+  --ubo-on-surface-variant: #60708A;
+  --ubo-outline: #D9E3F1;
+  --ubo-trust: #7C3AED;
+  --ubo-accent-lime: #F59E0B;
+  --ubo-accent-lavender: #C4B5FD;
+  --ubo-glass-bg: rgba(255, 255, 255, 0.82);
+  --ubo-card-shadow: 0 12px 34px rgba(37, 99, 235, 0.08), 0 2px 8px rgba(23, 32, 51, 0.04);
+}
+
 body {
   background-color: var(--ubo-surface);
   color: var(--ubo-on-surface);
