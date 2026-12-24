@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Moon, ShieldCheck, Sun } from "lucide-react";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 export function PublicShell({
   children,
@@ -32,7 +33,7 @@ export function PublicShell({
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
-              <div className="text-sm font-semibold tracking-tight">UBO Registry</div>
+              <div className="text-sm font-semibold tracking-tight">{PLATFORM_NAME}</div>
               <div className="text-[11px] text-[var(--ubo-on-surface-variant)]">
                 Continuous Verification
               </div>
@@ -86,7 +87,7 @@ export function PublicShell({
 
       <footer className="relative z-10 border-t border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] py-5 text-xs text-[var(--ubo-on-surface-variant)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-          <span>UBO RegTech Platform · FATF Rec. 24/25 · EU AMLD6 · FinCEN CDD</span>
+          <span>{PLATFORM_NAME} RegTech Platform · FATF Rec. 24/25 · EU AMLD6 · FinCEN CDD</span>
           <div className="flex items-center gap-4">
             <Link href="/legal/privacy" className="hover:text-[var(--ubo-on-surface)]">
               Privacy Policy

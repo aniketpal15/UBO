@@ -3,6 +3,7 @@
 import React from "react";
 import { Lock } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 const SECTIONS = [
   {
@@ -33,7 +34,7 @@ export default function PrivacyPolicyPage() {
         </div>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Privacy Policy &amp; Compliance</h1>
         <p className="mt-1 text-xs text-[var(--ubo-on-surface-variant)]">
-          Effective Date: December 2026 · UBO Continuous Verification Platform
+          Effective Date: December 2026 · {PLATFORM_NAME} Continuous Verification Platform
         </p>
 
         <div className="mt-6 space-y-5">

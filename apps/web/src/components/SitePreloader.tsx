@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 const DISPLAY_DURATION_MS = 1000;
 const FADE_DURATION_MS = 300;
@@ -31,7 +32,7 @@ export function SitePreloader() {
   return (
     <div
       role="status"
-      aria-label="Loading UBO Registry"
+      aria-label={`Loading ${PLATFORM_NAME}`}
       className={`fixed inset-0 z-[9999] flex items-center justify-center transition-all duration-300 ease-out ${
         isFading ? "pointer-events-none opacity-0 scale-[0.985]" : "opacity-100 scale-100"
       } bg-[#E8EAED] dark:bg-black`}
@@ -73,7 +74,7 @@ export function SitePreloader() {
         {/* Brand Title */}
         <div className="flex flex-col items-center text-center">
           <span className="text-base font-bold tracking-tight text-[#0F1114] dark:text-[#F5F6F8]">
-            UBO Registry
+            {PLATFORM_NAME}
           </span>
           <span className="mt-0.5 text-xs font-medium text-[#646973] dark:text-[#9CA3AF]">
             Continuous Verification

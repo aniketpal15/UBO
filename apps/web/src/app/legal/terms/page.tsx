@@ -3,11 +3,12 @@
 import React from "react";
 import { FileCheck2 } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 const CLAUSES = [
   {
     title: "1. Service Scope & Regulatory Support",
-    body: "UBO Registry provides automated beneficial ownership graph resolution, sanctions/PEP screening aggregation, and dossier generation as decision-support tooling. Final regulatory determinations remain with the tenant's designated MLRO.",
+    body: `${PLATFORM_NAME} provides automated beneficial ownership graph resolution, sanctions/PEP screening aggregation, and dossier generation as decision-support tooling. Final regulatory determinations remain with the tenant's designated MLRO.`,
   },
   {
     title: "2. Service Level Agreement (SLA)",
@@ -33,7 +34,7 @@ export default function TermsOfServicePage() {
         </div>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Terms of Service &amp; SLA Whitepaper</h1>
         <p className="mt-1 text-xs text-[var(--ubo-on-surface-variant)]">
-          Version 2026.1 · Continuous UBO Registry &amp; Monitoring
+          Version 2026.1 · Continuous {PLATFORM_NAME} Registry &amp; Monitoring
         </p>
 
         <div className="mt-6 space-y-5">

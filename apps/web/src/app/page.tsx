@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { InteractiveSquareGrid } from "@/components/InteractiveSquareGrid";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 function RevealSection({
   id,
@@ -186,7 +187,7 @@ export default function LandingPage() {
               <ShieldCheck className="h-4 w-4" />
             </div>
             <div>
-              <div className="text-sm font-semibold tracking-tight">UBO</div>
+              <div className="text-sm font-semibold tracking-tight">{PLATFORM_NAME}</div>
               <div className="text-[11px] text-[var(--ubo-on-surface-variant)]">
                 Continuous Registry
               </div>
@@ -514,7 +515,7 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[var(--ubo-primary)]" />
-            <span className="font-medium text-[var(--ubo-on-surface)]">UBO Registry</span>
+            <span className="font-medium text-[var(--ubo-on-surface)]">{PLATFORM_NAME}</span>
             <span>· Continuous Ultimate Beneficial Ownership Platform</span>
           </div>
           <div className="flex items-center gap-5">

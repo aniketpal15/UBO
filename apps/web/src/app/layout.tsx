@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/context/AuthContext";
 import { SitePreloader } from "@/components/SitePreloader";
+import { PLATFORM_NAME } from "@/lib/branding";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -14,7 +15,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 export const metadata: Metadata = {
-  title: "UBO — Continuous Ultimate Beneficial Ownership Registry",
+  title: `${PLATFORM_NAME} — Continuous Ultimate Beneficial Ownership Registry`,
   description: "Enterprise multi-tenant corporate verification & shell unmasking platform",
 };
 

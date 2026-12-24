@@ -5,6 +5,8 @@ import json
 
 import fitz  # PyMuPDF
 
+from app.core.config import settings
+
 
 def compute_dossier_hash(dossier: dict) -> str:
     canonical = json.dumps(dossier, sort_keys=True, separators=(",", ":"), default=str)
@@ -17,7 +19,7 @@ def render_dossier_pdf(dossier: dict) -> bytes:
     page = doc.new_page()
     ent = dossier["entity"]
     lines = [
-        "UBO - CONTINUOUS ULTIMATE BENEFICIAL OWNERSHIP REGISTRY",
+        f"{settings.PLATFORM_NAME} - CONTINUOUS ULTIMATE BENEFICIAL OWNERSHIP REGISTRY",
         "REGULATORY COMPLIANCE DOSSIER",
         f"Generated At: {dossier['generated_at']}",
         f"Dossier SHA-256: {dossier['dossier_sha256']}",

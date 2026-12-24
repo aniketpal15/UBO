@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 const CAPABILITIES = [
   {
@@ -42,7 +43,7 @@ export default function WelcomePage() {
       <section className="rounded-2xl border border-[var(--ubo-outline)] bg-[var(--ubo-surface-container)] p-8 sm:p-12">
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--ubo-primary-container)] px-3 py-1 text-xs font-medium text-[var(--ubo-primary)]">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Enterprise Continuous UBO Intelligence
+          Enterprise Continuous {PLATFORM_NAME} Intelligence
         </div>
         <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
           Unmask beneficial ownership, shell networks, and hidden control in real time.

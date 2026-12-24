@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { AuthMe, uboApi } from "@/lib/api";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 const TENANT_ROLES = ["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR"];
 const TENANT_READ_ROLES = ["TENANT_ADMIN", "MLRO", "ANALYST", "AUDITOR", "VIEWER"];
@@ -213,7 +214,7 @@ export function AppShell({
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div>
-            <div className="text-sm font-bold tracking-tight text-white">UBO Registry</div>
+            <div className="text-sm font-bold tracking-tight text-white">{PLATFORM_NAME}</div>
             <div className="text-[11px] text-[var(--ubo-sidebar-muted)]">
               Continuous Verification
             </div>
@@ -245,7 +246,7 @@ export function AppShell({
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold tracking-tight text-white">UBO Registry</div>
+                  <div className="text-sm font-bold tracking-tight text-white">{PLATFORM_NAME}</div>
                   <div className="text-[11px] text-[var(--ubo-sidebar-muted)]">
                     Continuous Verification
                   </div>

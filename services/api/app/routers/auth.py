@@ -399,7 +399,7 @@ async def start_mfa_setup(
         "secret": secret,
         "provisioning_uri": pyotp.TOTP(secret).provisioning_uri(
             name=email,
-            issuer_name="UBO",
+            issuer_name=settings.PLATFORM_NAME,
         ),
     }
 

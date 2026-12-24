@@ -28,8 +28,9 @@ class Settings(BaseSettings):
     BOOTSTRAP_SUPER_ADMIN_PASSWORD: str = ""
     BOOTSTRAP_TENANT_ADMIN_EMAIL: str = ""
     BOOTSTRAP_TENANT_ADMIN_PASSWORD: str = ""
-    BOOTSTRAP_TENANT_NAME: str = ""
+    BOOTSTRAP_TENANT_NAME: str = "UBOTRAX"
     BOOTSTRAP_TENANT_SLUG: str = ""
+    PLATFORM_NAME: str = "UBOTRAX"
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
     NEO4J_PASSWORD: str = Field(min_length=16)

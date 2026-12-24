@@ -15,7 +15,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="UBO — Continuous Ultimate Beneficial Ownership Registry API",
+    title=f"{settings.PLATFORM_NAME} — Continuous Ultimate Beneficial Ownership Registry API",
     version="1.0.0",
     lifespan=lifespan,
 )

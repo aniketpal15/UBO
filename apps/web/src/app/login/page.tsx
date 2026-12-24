@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { Lock, Moon, ShieldCheck, Sun } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
+import { PLATFORM_NAME } from "@/lib/branding";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -26,7 +27,7 @@ export default function LoginPage() {
       if (err instanceof ApiError) {
         setError(err.code ? `${err.code}: ${err.message}` : err.message);
       } else {
-        setError("Unable to reach UBO API at localhost:8000");
+        setError("Unable to reach the UBOTRAX API at localhost:8000");
       }
     } finally {
       setSubmitting(false);
@@ -55,7 +56,7 @@ export default function LoginPage() {
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">UBO Registry</h1>
+            <h1 className="text-lg font-semibold tracking-tight">{PLATFORM_NAME}</h1>
             <p className="text-xs text-[var(--ubo-on-surface-variant)]">
               Multi-tenant beneficial ownership & shell unmasking
             </p>
